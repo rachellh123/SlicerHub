@@ -1,0 +1,4548 @@
+{
+ "source": "innolitics/dicom-standard@90571bcc4e46b08bc815bd683e6c466308bcff9a (MIT), from DICOM PS3.15 Table E.1-1",
+ "fields": [
+  {
+   "tag": "00001000",
+   "name": "Affected SOP Instance UID",
+   "action": "X",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00001001",
+   "name": "Requested SOP Instance UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00020003",
+   "name": "Media Storage SOP Instance UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00041511",
+   "name": "Referenced SOP Instance UID in File",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00080012",
+   "name": "Instance Creation Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080013",
+   "name": "Instance Creation Time",
+   "action": "X/Z/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080014",
+   "name": "Instance Creator UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00080015",
+   "name": "Instance Coercion DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080017",
+   "name": "Acquisition UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00080018",
+   "name": "SOP Instance UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00080019",
+   "name": "Pyramid UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00080020",
+   "name": "Study Date",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080021",
+   "name": "Series Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080022",
+   "name": "Acquisition Date",
+   "action": "X/Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080023",
+   "name": "Content Date",
+   "action": "Z/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080024",
+   "name": "Overlay Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080025",
+   "name": "Curve Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0008002a",
+   "name": "Acquisition DateTime",
+   "action": "X/Z/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080030",
+   "name": "Study Time",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080031",
+   "name": "Series Time",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080032",
+   "name": "Acquisition Time",
+   "action": "X/Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080033",
+   "name": "Content Time",
+   "action": "Z/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080034",
+   "name": "Overlay Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080035",
+   "name": "Curve Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080050",
+   "name": "Accession Number",
+   "action": "Z"
+  },
+  {
+   "tag": "00080054",
+   "name": "Retrieve AE Title",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00080055",
+   "name": "Station AE Title",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00080058",
+   "name": "Failed SOP Instance UID List",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00080080",
+   "name": "Institution Name",
+   "action": "X/Z/D",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00080081",
+   "name": "Institution Address",
+   "action": "X",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00080082",
+   "name": "Institution Code Sequence",
+   "action": "X/Z/D",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00080090",
+   "name": "Referring Physician's Name",
+   "action": "Z"
+  },
+  {
+   "tag": "00080092",
+   "name": "Referring Physician's Address",
+   "action": "X"
+  },
+  {
+   "tag": "00080094",
+   "name": "Referring Physician's Telephone Numbers",
+   "action": "X"
+  },
+  {
+   "tag": "00080096",
+   "name": "Referring Physician Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "0008009c",
+   "name": "Consulting Physician's Name",
+   "action": "Z"
+  },
+  {
+   "tag": "0008009d",
+   "name": "Consulting Physician Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00080106",
+   "name": "Context Group Version",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080107",
+   "name": "Context Group Local Version",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00080201",
+   "name": "Timezone Offset From UTC",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00081000",
+   "name": "Network ID",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00081010",
+   "name": "Station Name",
+   "action": "X/Z/D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00081030",
+   "name": "Study Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0008103e",
+   "name": "Series Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00081040",
+   "name": "Institutional Department Name",
+   "action": "X",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00081041",
+   "name": "Institutional Department Type Code Sequence",
+   "action": "X",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00081048",
+   "name": "Physician(s) of Record",
+   "action": "X"
+  },
+  {
+   "tag": "00081049",
+   "name": "Physician(s) of Record Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00081050",
+   "name": "Performing Physician's Name",
+   "action": "X"
+  },
+  {
+   "tag": "00081052",
+   "name": "Performing Physician Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00081060",
+   "name": "Name of Physician(s) Reading Study",
+   "action": "X"
+  },
+  {
+   "tag": "00081062",
+   "name": "Physician(s) Reading Study Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00081070",
+   "name": "Operators' Name",
+   "action": "X/Z/D"
+  },
+  {
+   "tag": "00081072",
+   "name": "Operator Identification Sequence",
+   "action": "X/D"
+  },
+  {
+   "tag": "00081080",
+   "name": "Admitting Diagnoses Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00081084",
+   "name": "Admitting Diagnoses Code Sequence",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00081088",
+   "name": "Pyramid Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00081110",
+   "name": "Referenced Study Sequence",
+   "action": "X/Z",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00081111",
+   "name": "Referenced Performed Procedure Step Sequence",
+   "action": "X/Z/D",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00081120",
+   "name": "Referenced Patient Sequence",
+   "action": "X",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00081140",
+   "name": "Referenced Image Sequence",
+   "action": "X/Z/U*",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00081155",
+   "name": "Referenced SOP Instance UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00081195",
+   "name": "Transaction UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00082111",
+   "name": "Derivation Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00082112",
+   "name": "Source Image Sequence",
+   "action": "X/Z/U*",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00083010",
+   "name": "Irradiation Event UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00084000",
+   "name": "Identifying Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00100010",
+   "name": "Patient's Name",
+   "action": "Z"
+  },
+  {
+   "tag": "00100020",
+   "name": "Patient ID",
+   "action": "Z/D"
+  },
+  {
+   "tag": "00100021",
+   "name": "Issuer of Patient ID",
+   "action": "X"
+  },
+  {
+   "tag": "00100030",
+   "name": "Patient's Birth Date",
+   "action": "Z"
+  },
+  {
+   "tag": "00100032",
+   "name": "Patient's Birth Time",
+   "action": "X"
+  },
+  {
+   "tag": "00100040",
+   "name": "Patient's Sex",
+   "action": "Z",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00100050",
+   "name": "Patient's Insurance Plan Code Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00100101",
+   "name": "Patient's Primary Language Code Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00100102",
+   "name": "Patient's Primary Language Modifier Code Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00101000",
+   "name": "Other Patient IDs",
+   "action": "X"
+  },
+  {
+   "tag": "00101001",
+   "name": "Other Patient Names",
+   "action": "X"
+  },
+  {
+   "tag": "00101002",
+   "name": "Other Patient IDs Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00101005",
+   "name": "Patient's Birth Name",
+   "action": "X"
+  },
+  {
+   "tag": "00101010",
+   "name": "Patient's Age",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00101020",
+   "name": "Patient's Size",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00101030",
+   "name": "Patient's Weight",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00101040",
+   "name": "Patient's Address",
+   "action": "X"
+  },
+  {
+   "tag": "00101050",
+   "name": "Insurance Plan Identification",
+   "action": "X"
+  },
+  {
+   "tag": "00101060",
+   "name": "Patient's Mother's Birth Name",
+   "action": "X"
+  },
+  {
+   "tag": "00101080",
+   "name": "Military Rank",
+   "action": "X"
+  },
+  {
+   "tag": "00101081",
+   "name": "Branch of Service",
+   "action": "X"
+  },
+  {
+   "tag": "00101090",
+   "name": "Medical Record Locator",
+   "action": "X"
+  },
+  {
+   "tag": "00101100",
+   "name": "Referenced Patient Photo Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00102000",
+   "name": "Medical Alerts",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00102110",
+   "name": "Allergies",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C",
+    "retainPatientCharacteristics": "C"
+   }
+  },
+  {
+   "tag": "00102150",
+   "name": "Country of Residence",
+   "action": "X"
+  },
+  {
+   "tag": "00102152",
+   "name": "Region of Residence",
+   "action": "X"
+  },
+  {
+   "tag": "00102154",
+   "name": "Patient's Telephone Numbers",
+   "action": "X"
+  },
+  {
+   "tag": "00102155",
+   "name": "Patient's Telecom Information",
+   "action": "X"
+  },
+  {
+   "tag": "00102160",
+   "name": "Ethnic Group",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00102180",
+   "name": "Occupation",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "001021a0",
+   "name": "Smoking Status",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "001021b0",
+   "name": "Additional Patient History",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "001021c0",
+   "name": "Pregnancy Status",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "001021d0",
+   "name": "Last Menstrual Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "001021f0",
+   "name": "Patient's Religious Preference",
+   "action": "X"
+  },
+  {
+   "tag": "00102203",
+   "name": "Patient's Sex Neutered",
+   "action": "X/Z",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00102297",
+   "name": "Responsible Person",
+   "action": "X"
+  },
+  {
+   "tag": "00102299",
+   "name": "Responsible Organization",
+   "action": "X"
+  },
+  {
+   "tag": "00104000",
+   "name": "Patient Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00120010",
+   "name": "Clinical Trial Sponsor Name",
+   "action": "D"
+  },
+  {
+   "tag": "00120020",
+   "name": "Clinical Trial Protocol ID",
+   "action": "D"
+  },
+  {
+   "tag": "00120021",
+   "name": "Clinical Trial Protocol Name",
+   "action": "Z"
+  },
+  {
+   "tag": "00120022",
+   "name": "Issuer of Clinical Trial Protocol ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120023",
+   "name": "Other Clinical Trial Protocol IDs Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00120030",
+   "name": "Clinical Trial Site ID",
+   "action": "Z",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00120031",
+   "name": "Clinical Trial Site Name",
+   "action": "Z",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00120032",
+   "name": "Issuer of Clinical Trial Site ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120040",
+   "name": "Clinical Trial Subject ID",
+   "action": "D"
+  },
+  {
+   "tag": "00120041",
+   "name": "Issuer of Clinical Trial Subject ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120042",
+   "name": "Clinical Trial Subject Reading ID",
+   "action": "D"
+  },
+  {
+   "tag": "00120043",
+   "name": "Issuer of Clinical Trial Subject Reading ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120050",
+   "name": "Clinical Trial Time Point ID",
+   "action": "Z"
+  },
+  {
+   "tag": "00120051",
+   "name": "Clinical Trial Time Point Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00120055",
+   "name": "Issuer of Clinical Trial Time Point ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120060",
+   "name": "Clinical Trial Coordinating Center Name",
+   "action": "Z",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00120071",
+   "name": "Clinical Trial Series ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120072",
+   "name": "Clinical Trial Series Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00120073",
+   "name": "Issuer of Clinical Trial Series ID",
+   "action": "X"
+  },
+  {
+   "tag": "00120081",
+   "name": "Clinical Trial Protocol Ethics Committee Name",
+   "action": "D",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "00120082",
+   "name": "Clinical Trial Protocol Ethics Committee Approval Number",
+   "action": "X"
+  },
+  {
+   "tag": "00120086",
+   "name": "Ethics Committee Approval Effectiveness Start Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00120087",
+   "name": "Ethics Committee Approval Effectiveness End Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0014407c",
+   "name": "Calibration Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0014407e",
+   "name": "Calibration Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0016002b",
+   "name": "Maker Note",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0016004b",
+   "name": "Device Setting Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0016004d",
+   "name": "Camera Owner Name",
+   "action": "X"
+  },
+  {
+   "tag": "0016004e",
+   "name": "Lens Specification",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0016004f",
+   "name": "Lens Make",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00160050",
+   "name": "Lens Model",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00160051",
+   "name": "Lens Serial Number",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00160070",
+   "name": "GPS Version ID",
+   "action": "X"
+  },
+  {
+   "tag": "00160071",
+   "name": "GPS Latitude Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160072",
+   "name": "GPS Latitude",
+   "action": "X"
+  },
+  {
+   "tag": "00160073",
+   "name": "GPS Longitude Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160074",
+   "name": "GPS Longitude",
+   "action": "X"
+  },
+  {
+   "tag": "00160075",
+   "name": "GPS Altitude Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160076",
+   "name": "GPS Altitude",
+   "action": "X"
+  },
+  {
+   "tag": "00160077",
+   "name": "GPS Time Stamp",
+   "action": "X"
+  },
+  {
+   "tag": "00160078",
+   "name": "GPS Satellites",
+   "action": "X"
+  },
+  {
+   "tag": "00160079",
+   "name": "GPS Status",
+   "action": "X"
+  },
+  {
+   "tag": "0016007a",
+   "name": "GPS Measure Mode",
+   "action": "X"
+  },
+  {
+   "tag": "0016007b",
+   "name": "GPS DOP",
+   "action": "X"
+  },
+  {
+   "tag": "0016007c",
+   "name": "GPS Speed Ref",
+   "action": "X"
+  },
+  {
+   "tag": "0016007d",
+   "name": "GPS Speed",
+   "action": "X"
+  },
+  {
+   "tag": "0016007e",
+   "name": "GPS Track Ref",
+   "action": "X"
+  },
+  {
+   "tag": "0016007f",
+   "name": "GPS Track",
+   "action": "X"
+  },
+  {
+   "tag": "00160080",
+   "name": "GPS Img Direction Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160081",
+   "name": "GPS Img Direction",
+   "action": "X"
+  },
+  {
+   "tag": "00160082",
+   "name": "GPS Map Datum",
+   "action": "X"
+  },
+  {
+   "tag": "00160083",
+   "name": "GPS Dest Latitude Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160084",
+   "name": "GPS Dest Latitude",
+   "action": "X"
+  },
+  {
+   "tag": "00160085",
+   "name": "GPS Dest Longitude Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160086",
+   "name": "GPS Dest Longitude",
+   "action": "X"
+  },
+  {
+   "tag": "00160087",
+   "name": "GPS Dest Bearing Ref",
+   "action": "X"
+  },
+  {
+   "tag": "00160088",
+   "name": "GPS Dest Bearing",
+   "action": "X"
+  },
+  {
+   "tag": "00160089",
+   "name": "GPS Dest Distance Ref",
+   "action": "X"
+  },
+  {
+   "tag": "0016008a",
+   "name": "GPS Dest Distance",
+   "action": "X"
+  },
+  {
+   "tag": "0016008b",
+   "name": "GPS Processing Method",
+   "action": "X"
+  },
+  {
+   "tag": "0016008c",
+   "name": "GPS Area Information",
+   "action": "X"
+  },
+  {
+   "tag": "0016008d",
+   "name": "GPS Date Stamp",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0016008e",
+   "name": "GPS Differential",
+   "action": "X"
+  },
+  {
+   "tag": "00180010",
+   "name": "Contrast/Bolus Agent",
+   "action": "Z/D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00180027",
+   "name": "Intervention Drug Stop Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00180035",
+   "name": "Intervention Drug Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181000",
+   "name": "Device Serial Number",
+   "action": "X/Z/D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181002",
+   "name": "Device UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181004",
+   "name": "Plate ID",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181005",
+   "name": "Generator ID",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181007",
+   "name": "Cassette ID",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181008",
+   "name": "Gantry ID",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181009",
+   "name": "Unique Device Identifier",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0018100a",
+   "name": "UDI Sequence",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0018100b",
+   "name": "Manufacturer's Device Class UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181012",
+   "name": "Date of Secondary Capture",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181014",
+   "name": "Time of Secondary Capture",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181030",
+   "name": "Protocol Name",
+   "action": "X/D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00181042",
+   "name": "Contrast/Bolus Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181043",
+   "name": "Contrast/Bolus Stop Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181072",
+   "name": "Radiopharmaceutical Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181073",
+   "name": "Radiopharmaceutical Stop Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181078",
+   "name": "Radiopharmaceutical Start DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00181079",
+   "name": "Radiopharmaceutical Stop DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "001811bb",
+   "name": "Acquisition Field Of View Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00181200",
+   "name": "Date of Last Calibration",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181201",
+   "name": "Time of Last Calibration",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181202",
+   "name": "DateTime of Last Calibration",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181203",
+   "name": "Calibration DateTime",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181204",
+   "name": "Date of Manufacture",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181205",
+   "name": "Date of Installation",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00181400",
+   "name": "Acquisition Device Processing Description",
+   "action": "X/D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00182042",
+   "name": "Target UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00184000",
+   "name": "Acquisition Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00185011",
+   "name": "Transducer Identification Sequence",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0018700a",
+   "name": "Detector ID",
+   "action": "X/D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0018700c",
+   "name": "Date of Last Detector Calibration",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0018700e",
+   "name": "Time of Last Detector Calibration",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00189074",
+   "name": "Frame Acquisition DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189151",
+   "name": "Frame Reference DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189185",
+   "name": "Respiratory Motion Compensation Technique Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00189367",
+   "name": "X-Ray Source ID",
+   "action": "D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00189369",
+   "name": "Source Start DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0018936a",
+   "name": "Source End DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189371",
+   "name": "X-Ray Detector ID",
+   "action": "D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00189373",
+   "name": "X-Ray Detector Label",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "0018937b",
+   "name": "Multi-energy Acquisition Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0018937f",
+   "name": "Decomposition Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00189424",
+   "name": "Acquisition Protocol Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00189516",
+   "name": "Start Acquisition DateTime",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189517",
+   "name": "End Acquisition DateTime",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189623",
+   "name": "Functional Sync Pulse",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189701",
+   "name": "Decay Correction DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189804",
+   "name": "Exclusion Start DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189919",
+   "name": "Instruction Performed DateTime",
+   "action": "Z/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00189937",
+   "name": "Requested Series Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0018a002",
+   "name": "Contribution DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0018a003",
+   "name": "Contribution Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0020000d",
+   "name": "Study Instance UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0020000e",
+   "name": "Series Instance UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00200010",
+   "name": "Study ID",
+   "action": "Z"
+  },
+  {
+   "tag": "00200027",
+   "name": "Pyramid Label",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00200052",
+   "name": "Frame of Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00200200",
+   "name": "Synchronization Frame of Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00203401",
+   "name": "Modifying Device ID",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00203403",
+   "name": "Modified Image Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00203405",
+   "name": "Modified Image Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00203406",
+   "name": "Modified Image Description",
+   "action": "X"
+  },
+  {
+   "tag": "00204000",
+   "name": "Image Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00209158",
+   "name": "Frame Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00209161",
+   "name": "Concatenation UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00209164",
+   "name": "Dimension Organization UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00281199",
+   "name": "Palette Color Lookup Table UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00281214",
+   "name": "Large Palette Color Lookup Table UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00284000",
+   "name": "Image Presentation Comments",
+   "action": "X"
+  },
+  {
+   "tag": "00320012",
+   "name": "Study ID Issuer",
+   "action": "X"
+  },
+  {
+   "tag": "00320032",
+   "name": "Study Verified Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00320033",
+   "name": "Study Verified Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00320034",
+   "name": "Study Read Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00320035",
+   "name": "Study Read Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321000",
+   "name": "Scheduled Study Start Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321001",
+   "name": "Scheduled Study Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321010",
+   "name": "Scheduled Study Stop Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321011",
+   "name": "Scheduled Study Stop Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321020",
+   "name": "Scheduled Study Location",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00321021",
+   "name": "Scheduled Study Location AE Title",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00321030",
+   "name": "Reason for Study",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00321032",
+   "name": "Requesting Physician",
+   "action": "X"
+  },
+  {
+   "tag": "00321033",
+   "name": "Requesting Service",
+   "action": "X"
+  },
+  {
+   "tag": "00321040",
+   "name": "Study Arrival Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321041",
+   "name": "Study Arrival Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321050",
+   "name": "Study Completion Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321051",
+   "name": "Study Completion Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00321060",
+   "name": "Requested Procedure Description",
+   "action": "X/Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00321066",
+   "name": "Reason for Visit",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00321067",
+   "name": "Reason for Visit Code Sequence",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00321070",
+   "name": "Requested Contrast Agent",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00324000",
+   "name": "Study Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00340001",
+   "name": "Flow Identifier Sequence",
+   "action": "D"
+  },
+  {
+   "tag": "00340002",
+   "name": "Flow Identifier",
+   "action": "D"
+  },
+  {
+   "tag": "00340005",
+   "name": "Source Identifier",
+   "action": "D"
+  },
+  {
+   "tag": "00340007",
+   "name": "Frame Origin Timestamp",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00380004",
+   "name": "Referenced Patient Alias Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00380010",
+   "name": "Admission ID",
+   "action": "X"
+  },
+  {
+   "tag": "00380011",
+   "name": "Issuer of Admission ID",
+   "action": "X"
+  },
+  {
+   "tag": "00380014",
+   "name": "Issuer of Admission ID Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "0038001a",
+   "name": "Scheduled Admission Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0038001b",
+   "name": "Scheduled Admission Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0038001c",
+   "name": "Scheduled Discharge Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0038001d",
+   "name": "Scheduled Discharge Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0038001e",
+   "name": "Scheduled Patient Institution Residence",
+   "action": "X"
+  },
+  {
+   "tag": "00380020",
+   "name": "Admitting Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00380021",
+   "name": "Admitting Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00380030",
+   "name": "Discharge Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00380032",
+   "name": "Discharge Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00380040",
+   "name": "Discharge Diagnosis Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00380050",
+   "name": "Special Needs",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "C"
+   }
+  },
+  {
+   "tag": "00380060",
+   "name": "Service Episode ID",
+   "action": "X"
+  },
+  {
+   "tag": "00380061",
+   "name": "Issuer of Service Episode ID",
+   "action": "X"
+  },
+  {
+   "tag": "00380062",
+   "name": "Service Episode Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00380064",
+   "name": "Issuer of Service Episode ID Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00380300",
+   "name": "Current Patient Location",
+   "action": "X"
+  },
+  {
+   "tag": "00380400",
+   "name": "Patient's Institution Residence",
+   "action": "X"
+  },
+  {
+   "tag": "00380500",
+   "name": "Patient State",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C",
+    "retainPatientCharacteristics": "C"
+   }
+  },
+  {
+   "tag": "00384000",
+   "name": "Visit Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "003a0310",
+   "name": "Multiplex Group UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "003a0314",
+   "name": "Impedance Measurement DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "003a0329",
+   "name": "Waveform Filter Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "003a032b",
+   "name": "Filter Lookup Table Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400001",
+   "name": "Scheduled Station AE Title",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00400002",
+   "name": "Scheduled Procedure Step Start Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400003",
+   "name": "Scheduled Procedure Step Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400004",
+   "name": "Scheduled Procedure Step End Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400005",
+   "name": "Scheduled Procedure Step End Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400006",
+   "name": "Scheduled Performing Physician's Name",
+   "action": "X"
+  },
+  {
+   "tag": "00400007",
+   "name": "Scheduled Procedure Step Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400009",
+   "name": "Scheduled Procedure Step ID",
+   "action": "X"
+  },
+  {
+   "tag": "0040000b",
+   "name": "Scheduled Performing Physician Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00400010",
+   "name": "Scheduled Station Name",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00400011",
+   "name": "Scheduled Procedure Step Location",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00400012",
+   "name": "Pre-Medication",
+   "action": "X",
+   "options": {
+    "retainPatientCharacteristics": "C"
+   }
+  },
+  {
+   "tag": "00400241",
+   "name": "Performed Station AE Title",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00400242",
+   "name": "Performed Station Name",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00400243",
+   "name": "Performed Location",
+   "action": "X"
+  },
+  {
+   "tag": "00400244",
+   "name": "Performed Procedure Step Start Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400245",
+   "name": "Performed Procedure Step Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400250",
+   "name": "Performed Procedure Step End Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400251",
+   "name": "Performed Procedure Step End Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00400253",
+   "name": "Performed Procedure Step ID",
+   "action": "X"
+  },
+  {
+   "tag": "00400254",
+   "name": "Performed Procedure Step Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400275",
+   "name": "Request Attributes Sequence",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400280",
+   "name": "Comments on the Performed Procedure Step",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400310",
+   "name": "Comments on Radiation Dose",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0040050a",
+   "name": "Specimen Accession Number",
+   "action": "X"
+  },
+  {
+   "tag": "00400512",
+   "name": "Container Identifier",
+   "action": "D"
+  },
+  {
+   "tag": "00400513",
+   "name": "Issuer of the Container Identifier Sequence",
+   "action": "Z"
+  },
+  {
+   "tag": "0040051a",
+   "name": "Container Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400551",
+   "name": "Specimen Identifier",
+   "action": "D"
+  },
+  {
+   "tag": "00400554",
+   "name": "Specimen UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00400555",
+   "name": "Acquisition Context Sequence",
+   "action": "X/Z",
+   "options": {
+    "cleanStructuredContent": "C"
+   }
+  },
+  {
+   "tag": "00400562",
+   "name": "Issuer of the Specimen Identifier Sequence",
+   "action": "Z"
+  },
+  {
+   "tag": "00400600",
+   "name": "Specimen Short Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400602",
+   "name": "Specimen Detailed Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00400610",
+   "name": "Specimen Preparation Sequence",
+   "action": "Z",
+   "options": {
+    "cleanStructuredContent": "C"
+   }
+  },
+  {
+   "tag": "004006fa",
+   "name": "Slide Identifier",
+   "action": "X"
+  },
+  {
+   "tag": "00401001",
+   "name": "Requested Procedure ID",
+   "action": "X"
+  },
+  {
+   "tag": "00401002",
+   "name": "Reason for the Requested Procedure",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00401004",
+   "name": "Patient Transport Arrangements",
+   "action": "X"
+  },
+  {
+   "tag": "00401005",
+   "name": "Requested Procedure Location",
+   "action": "X"
+  },
+  {
+   "tag": "0040100a",
+   "name": "Reason for Requested Procedure Code Sequence",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00401010",
+   "name": "Names of Intended Recipients of Results",
+   "action": "X"
+  },
+  {
+   "tag": "00401011",
+   "name": "Intended Recipients of Results Identification Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00401101",
+   "name": "Person Identification Code Sequence",
+   "action": "D"
+  },
+  {
+   "tag": "00401102",
+   "name": "Person's Address",
+   "action": "X"
+  },
+  {
+   "tag": "00401103",
+   "name": "Person's Telephone Numbers",
+   "action": "X"
+  },
+  {
+   "tag": "00401104",
+   "name": "Person's Telecom Information",
+   "action": "X"
+  },
+  {
+   "tag": "00401400",
+   "name": "Requested Procedure Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00402001",
+   "name": "Reason for the Imaging Service Request",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00402004",
+   "name": "Issue Date of Imaging Service Request",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00402005",
+   "name": "Issue Time of Imaging Service Request",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00402008",
+   "name": "Order Entered By",
+   "action": "X"
+  },
+  {
+   "tag": "00402009",
+   "name": "Order Enterer's Location",
+   "action": "X"
+  },
+  {
+   "tag": "00402010",
+   "name": "Order Callback Phone Number",
+   "action": "X"
+  },
+  {
+   "tag": "00402011",
+   "name": "Order Callback Telecom Information",
+   "action": "X"
+  },
+  {
+   "tag": "00402016",
+   "name": "Placer Order Number / Imaging Service Request",
+   "action": "Z"
+  },
+  {
+   "tag": "00402017",
+   "name": "Filler Order Number / Imaging Service Request",
+   "action": "Z"
+  },
+  {
+   "tag": "00402400",
+   "name": "Imaging Service Request Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00403001",
+   "name": "Confidentiality Constraint on Patient Data Description",
+   "action": "X"
+  },
+  {
+   "tag": "00404005",
+   "name": "Scheduled Procedure Step Start DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00404008",
+   "name": "Scheduled Procedure Step Expiration DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00404010",
+   "name": "Scheduled Procedure Step Modification DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00404011",
+   "name": "Expected Completion DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00404023",
+   "name": "Referenced General Purpose Scheduled Procedure Step Transaction UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00404025",
+   "name": "Scheduled Station Name Code Sequence",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00404027",
+   "name": "Scheduled Station Geographic Location Code Sequence",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00404028",
+   "name": "Performed Station Name Code Sequence",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00404030",
+   "name": "Performed Station Geographic Location Code Sequence",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00404034",
+   "name": "Scheduled Human Performers Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00404035",
+   "name": "Actual Human Performers Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "00404036",
+   "name": "Human Performer's Organization",
+   "action": "X"
+  },
+  {
+   "tag": "00404037",
+   "name": "Human Performer's Name",
+   "action": "X"
+  },
+  {
+   "tag": "00404050",
+   "name": "Performed Procedure Step Start DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00404051",
+   "name": "Performed Procedure Step End DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00404052",
+   "name": "Procedure Step Cancellation DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a023",
+   "name": "Findings Group Recording Date (Trial)",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a024",
+   "name": "Findings Group Recording Time (Trial)",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a027",
+   "name": "Verifying Organization",
+   "action": "D"
+  },
+  {
+   "tag": "0040a030",
+   "name": "Verification DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a032",
+   "name": "Observation DateTime",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a033",
+   "name": "Observation Start DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a073",
+   "name": "Verifying Observer Sequence",
+   "action": "D"
+  },
+  {
+   "tag": "0040a075",
+   "name": "Verifying Observer Name",
+   "action": "D"
+  },
+  {
+   "tag": "0040a078",
+   "name": "Author Observer Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "0040a07a",
+   "name": "Participant Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "0040a07c",
+   "name": "Custodial Organization Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "0040a082",
+   "name": "Participation DateTime",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a088",
+   "name": "Verifying Observer Identification Code Sequence",
+   "action": "Z"
+  },
+  {
+   "tag": "0040a110",
+   "name": "Date of Document or Verbal Transaction (Trial)",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a112",
+   "name": "Time of Document Creation or Verbal Transaction (Trial)",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a120",
+   "name": "DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a121",
+   "name": "Date",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a122",
+   "name": "Time",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a123",
+   "name": "Person Name",
+   "action": "D"
+  },
+  {
+   "tag": "0040a124",
+   "name": "UID",
+   "action": "U"
+  },
+  {
+   "tag": "0040a13a",
+   "name": "Referenced DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a171",
+   "name": "Observation UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0040a172",
+   "name": "Referenced Observation UID (Trial)",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0040a192",
+   "name": "Observation Date (Trial)",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a193",
+   "name": "Observation Time (Trial)",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040a307",
+   "name": "Current Observer (Trial)",
+   "action": "X"
+  },
+  {
+   "tag": "0040a352",
+   "name": "Verbal Source (Trial)",
+   "action": "X"
+  },
+  {
+   "tag": "0040a353",
+   "name": "Address (Trial)",
+   "action": "X"
+  },
+  {
+   "tag": "0040a354",
+   "name": "Telephone Number (Trial)",
+   "action": "X"
+  },
+  {
+   "tag": "0040a358",
+   "name": "Verbal Source Identifier Code Sequence (Trial)",
+   "action": "X"
+  },
+  {
+   "tag": "0040a402",
+   "name": "Observation Subject UID (Trial)",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0040a730",
+   "name": "Content Sequence",
+   "action": "D",
+   "options": {
+    "cleanStructuredContent": "C"
+   }
+  },
+  {
+   "tag": "0040db06",
+   "name": "Template Version",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040db07",
+   "name": "Template Local Version",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0040db0c",
+   "name": "Template Extension Organization UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0040db0d",
+   "name": "Template Extension Creator UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0040e004",
+   "name": "HL7 Document Effective Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00420011",
+   "name": "Encapsulated Document",
+   "action": "D"
+  },
+  {
+   "tag": "00440004",
+   "name": "Approval Status DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0044000b",
+   "name": "Product Expiration DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00440010",
+   "name": "Substance Administration DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00440104",
+   "name": "Assertion DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00440105",
+   "name": "Assertion Expiration DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0050001b",
+   "name": "Container Component ID",
+   "action": "X"
+  },
+  {
+   "tag": "00500020",
+   "name": "Device Description",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "00500021",
+   "name": "Long Device Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00620021",
+   "name": "Tracking UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00640003",
+   "name": "Source Frame of Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00686226",
+   "name": "Effective DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00686270",
+   "name": "Information Issue DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "006a0003",
+   "name": "Annotation Group UID",
+   "action": "D",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "006a0005",
+   "name": "Annotation Group Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "006a0006",
+   "name": "Annotation Group Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00700001",
+   "name": "Graphic Annotation Sequence",
+   "action": "D",
+   "options": {
+    "cleanGraphics": "C"
+   }
+  },
+  {
+   "tag": "00700082",
+   "name": "Presentation Creation Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00700083",
+   "name": "Presentation Creation Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00700084",
+   "name": "Content Creator's Name",
+   "action": "Z/D"
+  },
+  {
+   "tag": "00700086",
+   "name": "Content Creator's Identification Code Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "0070031a",
+   "name": "Fiducial UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00701101",
+   "name": "Presentation Display Collection UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00701102",
+   "name": "Presentation Sequence Collection UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "0072000a",
+   "name": "Hanging Protocol Creation DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0072005e",
+   "name": "Selector AE Value",
+   "action": "D",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "0072005f",
+   "name": "Selector AS Value",
+   "action": "D",
+   "options": {
+    "retainPatientCharacteristics": "K"
+   }
+  },
+  {
+   "tag": "00720061",
+   "name": "Selector DA Value",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00720063",
+   "name": "Selector DT Value",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "00720065",
+   "name": "Selector OB Value",
+   "action": "D"
+  },
+  {
+   "tag": "00720066",
+   "name": "Selector LO Value",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00720068",
+   "name": "Selector LT Value",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0072006a",
+   "name": "Selector PN Value",
+   "action": "D"
+  },
+  {
+   "tag": "0072006b",
+   "name": "Selector TM Value",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "0072006c",
+   "name": "Selector SH Value",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "0072006d",
+   "name": "Selector UN Value",
+   "action": "D"
+  },
+  {
+   "tag": "0072006e",
+   "name": "Selector ST Value",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00720070",
+   "name": "Selector UT Value",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "00720071",
+   "name": "Selector UR Value",
+   "action": "D"
+  },
+  {
+   "tag": "00741234",
+   "name": "Receiving AE",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00741236",
+   "name": "Requesting AE",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "00880140",
+   "name": "Storage Media File-set UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "00880200",
+   "name": "Icon Image Sequence\n\n(see Note 11)",
+   "action": "X"
+  },
+  {
+   "tag": "00880904",
+   "name": "Topic Title",
+   "action": "X"
+  },
+  {
+   "tag": "00880906",
+   "name": "Topic Subject",
+   "action": "X"
+  },
+  {
+   "tag": "00880910",
+   "name": "Topic Author",
+   "action": "X"
+  },
+  {
+   "tag": "00880912",
+   "name": "Topic Keywords",
+   "action": "X"
+  },
+  {
+   "tag": "01000420",
+   "name": "SOP Authorization DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "04000100",
+   "name": "Digital Signature UID",
+   "action": "U"
+  },
+  {
+   "tag": "04000105",
+   "name": "Digital Signature DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "04000115",
+   "name": "Certificate of Signer",
+   "action": "D"
+  },
+  {
+   "tag": "04000310",
+   "name": "Certified Timestamp",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "04000402",
+   "name": "Referenced Digital Signature Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "04000403",
+   "name": "Referenced SOP Instance MAC Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "04000404",
+   "name": "MAC",
+   "action": "X"
+  },
+  {
+   "tag": "04000550",
+   "name": "Modified Attributes Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "04000551",
+   "name": "Nonconforming Modified Attributes Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "04000552",
+   "name": "Nonconforming Data Element Value",
+   "action": "X"
+  },
+  {
+   "tag": "04000561",
+   "name": "Original Attributes Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "04000562",
+   "name": "Attribute Modification DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "04000563",
+   "name": "Modifying System",
+   "action": "D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "04000564",
+   "name": "Source of Previous Values",
+   "action": "Z",
+   "options": {
+    "retainInstitutionIdentity": "K"
+   }
+  },
+  {
+   "tag": "04000565",
+   "name": "Reason for the Attribute Modification",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "04000600",
+   "name": "Instance Origin Status",
+   "action": "X"
+  },
+  {
+   "tag": "20300020",
+   "name": "Text String",
+   "action": "X"
+  },
+  {
+   "tag": "21000040",
+   "name": "Creation Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "21000050",
+   "name": "Creation Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "21000070",
+   "name": "Originator",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "21000140",
+   "name": "Destination AE",
+   "action": "D",
+   "options": {
+    "retainDeviceIdentity": "C"
+   }
+  },
+  {
+   "tag": "22000002",
+   "name": "Label Text",
+   "action": "X/Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "22000005",
+   "name": "Barcode Value",
+   "action": "X/Z"
+  },
+  {
+   "tag": "30020121",
+   "name": "Position Acquisition Template Name",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30020123",
+   "name": "Position Acquisition Template Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30060002",
+   "name": "Structure Set Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30060004",
+   "name": "Structure Set Name",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30060006",
+   "name": "Structure Set Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30060008",
+   "name": "Structure Set Date",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30060009",
+   "name": "Structure Set Time",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30060024",
+   "name": "Referenced Frame of Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30060026",
+   "name": "ROI Name",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30060028",
+   "name": "ROI Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3006002d",
+   "name": "ROI DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "3006002e",
+   "name": "ROI Observation DateTime",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30060038",
+   "name": "ROI Generation Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3006004d",
+   "name": "ROI Creator Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "3006004e",
+   "name": "ROI Interpreter Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "30060085",
+   "name": "ROI Observation Label",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30060088",
+   "name": "ROI Observation Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300600a6",
+   "name": "ROI Interpreter",
+   "action": "Z"
+  },
+  {
+   "tag": "300600c2",
+   "name": "Related Frame of Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30080024",
+   "name": "Treatment Control Point Date",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080025",
+   "name": "Treatment Control Point Time",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080054",
+   "name": "First Treatment Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080056",
+   "name": "Most Recent Treatment Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080105",
+   "name": "Source Serial Number",
+   "action": "X/Z",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "30080162",
+   "name": "Safe Position Exit Date",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080164",
+   "name": "Safe Position Exit Time",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080166",
+   "name": "Safe Position Return Date",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080168",
+   "name": "Safe Position Return Time",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080250",
+   "name": "Treatment Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30080251",
+   "name": "Treatment Time",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a0002",
+   "name": "RT Plan Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0003",
+   "name": "RT Plan Name",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0004",
+   "name": "RT Plan Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0006",
+   "name": "RT Plan Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a0007",
+   "name": "RT Plan Time",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a000b",
+   "name": "Treatment Sites",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a000e",
+   "name": "Prescription Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0013",
+   "name": "Dose Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "300a0016",
+   "name": "Dose Reference Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0072",
+   "name": "Fraction Group Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0083",
+   "name": "Referenced Dose Reference UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "300a00b2",
+   "name": "Treatment Machine Name",
+   "action": "X/Z",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "300a00c3",
+   "name": "Beam Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a00dd",
+   "name": "Bolus Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0196",
+   "name": "Fixation Device Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a01a6",
+   "name": "Shielding Device Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a01b2",
+   "name": "Setup Technique Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0216",
+   "name": "Source Manufacturer",
+   "action": "X",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "300a022c",
+   "name": "Source Strength Reference Date",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a022e",
+   "name": "Source Strength Reference Time",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a02eb",
+   "name": "Compensator Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0608",
+   "name": "Treatment Position Group Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0609",
+   "name": "Treatment Position Group UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "300a0611",
+   "name": "RT Accessory Holder Slot ID",
+   "action": "Z"
+  },
+  {
+   "tag": "300a0615",
+   "name": "RT Accessory Device Slot ID",
+   "action": "Z"
+  },
+  {
+   "tag": "300a0619",
+   "name": "Radiation Dose Identification Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0623",
+   "name": "Radiation Dose In-Vivo Measurement Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a062a",
+   "name": "RT Tolerance Set Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0650",
+   "name": "Patient Setup UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "300a0676",
+   "name": "Equipment Frame of Reference Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a067c",
+   "name": "Radiation Generation Mode Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a067d",
+   "name": "Radiation Generation Mode Description",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0700",
+   "name": "Treatment Session UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "300a0734",
+   "name": "Treatment Tolerance Violation Description",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0736",
+   "name": "Treatment Tolerance Violation DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a073a",
+   "name": "Recorded RT Control Point DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a0741",
+   "name": "Interlock DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a0742",
+   "name": "Interlock Description",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0760",
+   "name": "Override DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300a0783",
+   "name": "Interlock Origin Description",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0785",
+   "name": "Referenced Treatment Position Group UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "300a078e",
+   "name": "Patient Treatment Preparation Procedure Parameter Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0792",
+   "name": "Patient Treatment Preparation Method Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a0794",
+   "name": "Patient Setup Photo Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300a079a",
+   "name": "Displacement Reference Label",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300c0113",
+   "name": "Reason for Omission Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "300c0127",
+   "name": "Beam Hold Transition DateTime",
+   "action": "D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C",
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "300e0004",
+   "name": "Review Date",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300e0005",
+   "name": "Review Time",
+   "action": "Z",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "300e0008",
+   "name": "Reviewer Name",
+   "action": "X/Z"
+  },
+  {
+   "tag": "30100006",
+   "name": "Conceptual Volume UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "3010000b",
+   "name": "Referenced Conceptual Volume UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "3010000f",
+   "name": "Conceptual Volume Combination Description",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100013",
+   "name": "Constituent Conceptual Volume UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30100015",
+   "name": "Source Conceptual Volume UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30100017",
+   "name": "Conceptual Volume Description",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010001b",
+   "name": "Device Alternate Identifier",
+   "action": "Z"
+  },
+  {
+   "tag": "3010002d",
+   "name": "Device Label",
+   "action": "D",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "30100031",
+   "name": "Referenced Fiducials UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30100033",
+   "name": "User Content Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100034",
+   "name": "User Content Long Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100035",
+   "name": "Entity Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100036",
+   "name": "Entity Name",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100037",
+   "name": "Entity Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100038",
+   "name": "Entity Long Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010003b",
+   "name": "RT Treatment Phase UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30100043",
+   "name": "Manufacturer's Device Identifier",
+   "action": "Z",
+   "options": {
+    "retainDeviceIdentity": "K"
+   }
+  },
+  {
+   "tag": "3010004c",
+   "name": "Intended Phase Start Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "3010004d",
+   "name": "Intended Phase End Date",
+   "action": "X/D",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "30100054",
+   "name": "RT Prescription Label",
+   "action": "D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100056",
+   "name": "RT Treatment Approach Label",
+   "action": "X/D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010005a",
+   "name": "RT Physician Intent Narrative",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010005c",
+   "name": "Reason for Superseding",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100061",
+   "name": "Prior Treatment Dose Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010006e",
+   "name": "Dosimetric Objective UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "3010006f",
+   "name": "Referenced Dosimetric Objective UID",
+   "action": "U",
+   "options": {
+    "retainUids": "K"
+   }
+  },
+  {
+   "tag": "30100077",
+   "name": "Treatment Site",
+   "action": "X/D",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010007a",
+   "name": "Treatment Technique Notes",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010007b",
+   "name": "Prescription Notes",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "3010007f",
+   "name": "Fractionation Notes",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100081",
+   "name": "Prescription Notes Sequence",
+   "action": "Z",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "30100085",
+   "name": "Intended Fraction Start Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "40000010",
+   "name": "Arbitrary",
+   "action": "X"
+  },
+  {
+   "tag": "40004000",
+   "name": "Text Comments",
+   "action": "X"
+  },
+  {
+   "tag": "40080040",
+   "name": "Results ID",
+   "action": "X"
+  },
+  {
+   "tag": "40080042",
+   "name": "Results ID Issuer",
+   "action": "X"
+  },
+  {
+   "tag": "40080100",
+   "name": "Interpretation Recorded Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "40080101",
+   "name": "Interpretation Recorded Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "40080102",
+   "name": "Interpretation Recorder",
+   "action": "X"
+  },
+  {
+   "tag": "40080108",
+   "name": "Interpretation Transcription Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "40080109",
+   "name": "Interpretation Transcription Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "4008010a",
+   "name": "Interpretation Transcriber",
+   "action": "X"
+  },
+  {
+   "tag": "4008010b",
+   "name": "Interpretation Text",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "4008010c",
+   "name": "Interpretation Author",
+   "action": "X"
+  },
+  {
+   "tag": "40080111",
+   "name": "Interpretation Approver Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "40080112",
+   "name": "Interpretation Approval Date",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "40080113",
+   "name": "Interpretation Approval Time",
+   "action": "X",
+   "options": {
+    "retainFullDates": "K",
+    "retainModifiedDates": "C"
+   }
+  },
+  {
+   "tag": "40080114",
+   "name": "Physician Approving Interpretation",
+   "action": "X"
+  },
+  {
+   "tag": "40080115",
+   "name": "Interpretation Diagnosis Description",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "40080118",
+   "name": "Results Distribution List Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "40080119",
+   "name": "Distribution Name",
+   "action": "X"
+  },
+  {
+   "tag": "4008011a",
+   "name": "Distribution Address",
+   "action": "X"
+  },
+  {
+   "tag": "40080200",
+   "name": "Interpretation ID",
+   "action": "X"
+  },
+  {
+   "tag": "40080202",
+   "name": "Interpretation ID Issuer",
+   "action": "X"
+  },
+  {
+   "tag": "40080300",
+   "name": "Impressions",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "40084000",
+   "name": "Results Comments",
+   "action": "X",
+   "options": {
+    "cleanDescriptors": "C"
+   }
+  },
+  {
+   "tag": "50xxxxxx",
+   "name": "Curve Data",
+   "action": "X",
+   "options": {
+    "cleanGraphics": "C"
+   }
+  },
+  {
+   "tag": "60xx3000",
+   "name": "Overlay Data",
+   "action": "X",
+   "options": {
+    "cleanGraphics": "C"
+   }
+  },
+  {
+   "tag": "60xx4000",
+   "name": "Overlay Comments",
+   "action": "X",
+   "options": {
+    "cleanGraphics": "C"
+   }
+  },
+  {
+   "tag": "fffafffa",
+   "name": "Digital Signatures Sequence",
+   "action": "X"
+  },
+  {
+   "tag": "fffcfffc",
+   "name": "Data Set Trailing Padding",
+   "action": "X"
+  }
+ ]
+}

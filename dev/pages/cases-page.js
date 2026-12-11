@@ -9,6 +9,7 @@ import '../components/page-content-message.js';
 import '../components/file-list-row.js';
 import '../components/comments-panel.js';
 import '../components/app-dialog.js';
+import '../components/deidentify-confirm-dialog.js';
 import { friendlyCasesError, getCase } from '../services/cases.js';
 import { API_URL } from '../config.js';
 import { parseNodeIdsRepr, selectModulePython } from '../services/slicerBridgeUtils.js';
@@ -35,6 +36,7 @@ import { iconTile, iconTileStyles } from '../utils/iconTile.js';
 import { collapsibleStyles, collapsibleTitle } from '../styles/collapsible.js';
 import { resetSlicerWebExtensions } from '../utils/slicerWebStorage.js';
 import { formatBytes } from '../utils/formatBytes.js';
+import { NOT_DEIDENTIFIED, UPLOAD_DECLINED } from '../services/tusUpload.js';
 import { deepActiveElement } from '../utils/focus.js';
 import {
     VIEWER_KINDS,
@@ -181,6 +183,8 @@ export class CasesPage extends LitElement {
             // File upload
             uploadingFile: { type: Boolean },
             uploadError: { type: String },
+            // Why the last upload was refused, for the uploadError it came with: { error, lines }
+            uploadErrorReasons: { type: Object },
             uploadStatusText: { type: String },
             uploadProgress: { type: Number },
             attachmentDragOver: { type: Boolean },
@@ -298,6 +302,7 @@ export class CasesPage extends LitElement {
         // File upload
         this.uploadingFile = false;
         this.uploadError = '';
+        this.uploadErrorReasons = null;
         this.uploadStatusText = '';
         this.uploadProgress = 0;
         this.attachmentDragOver = false;
@@ -910,6 +915,8 @@ export class CasesPage extends LitElement {
             mimeType: att.mime_type || 'application/octet-stream',
             modifiedAt: att.updatedAt || att.createdAt || null,
             uploadedBy: att.uploaded_by ?? null,
+            // Its uploader confirmed it's de-identified despite warnings (docs/deidentification.md)
+            deidentifyConfirmed: !!att.deidentify_confirmation,
             openWith: att.open_with || null, // the file's default (a menu key); null: the case default
             isMrb:             att.isMrb              ?? false,
             canOpenInSlicer:    att.canOpenInSlicer    ?? false,
@@ -1526,18 +1533,30 @@ export class CasesPage extends LitElement {
             try {
                 await uploadCaseAttachment(caseRow.id, file, {
                     openWith: openWith[i] || undefined,
+                    confirm: (err) => this.confirmDeidentified(err),
                     onProgress: (sent, total) => {
                         this.uploadProgress = total > 0 ? sent / total : 0;
                     },
                 });
             } catch (err) {
+                if (err?.code === UPLOAD_DECLINED) continue; // the uploader chose not to add it
                 this.uploadError = this.userFacingError(err, 'Upload failed. Please try again.');
+                this.uploadErrorReasons = { error: this.uploadError, lines: err?.reasons || [] };
             }
         }
         this.uploadingFile = false;
         this.uploadProgress = 0;
         this.uploadStatusText = '';
         if (!this.uploadError) await this.loadCaseAttachments(caseRow.id);
+    }
+
+    /**
+     * Ask the uploader whether a held file is de-identified (uploadCaseAttachment's `confirm`):
+     * true adds it, with the confirmation recorded.
+     */
+    async confirmDeidentified(err) {
+        const dialog = this.renderRoot.querySelector('deidentify-confirm-dialog');
+        return dialog ? dialog.ask({ message: err.message, reasons: err.reasons }) : false;
     }
 
     /** Keyboard focus follows the viewer overlay: into it when it opens, back to where the user was when it closes. */
@@ -1694,7 +1713,8 @@ export class CasesPage extends LitElement {
         const originalName = attachment.filenameDownload || '';
         const size = formatBytes(attachment.filesize);
         const modified = formatDateTime(attachment.modifiedAt);
-        const details = [originalName, size, modified].filter(Boolean).join(' - ');
+        const confirmed = attachment.deidentifyConfirmed ? t('files.deidentifyConfirmed') : '';
+        const details = [originalName, size, modified, confirmed].filter(Boolean).join(' - ');
         if (this.attachmentCanActivate(attachment)) return details;
         return [details, this.attachmentOpenTitle(attachment)].filter(Boolean).join(' · ');
     }
@@ -2295,7 +2315,7 @@ export class CasesPage extends LitElement {
         // A later save (another file, or Save as new) may start before this one ends: only the
         // latest one owns the error and retry state.
         const isLatest = () => this._backgroundSave?.abortCtrl === abortCtrl;
-        savePayloadSlicerWebScene(caseId, attachmentId, file, { saveMode, name, openWith, signal: abortCtrl.signal })
+        savePayloadSlicerWebScene(caseId, attachmentId, file, { saveMode, name, openWith, confirm: (err) => this.confirmDeidentified(err), signal: abortCtrl.signal })
             .then((result) => {
                 if (abortCtrl.signal.aborted) return;
                 if (isLatest()) this._backgroundSave = null;
@@ -2322,7 +2342,8 @@ export class CasesPage extends LitElement {
             })
             .catch((err) => {
                 if (err?.name === 'AbortError') return;
-                if (_attempt < 2) {
+                // A refusal (the scene may identify a patient), or not adding it, wouldn't change on a retry.
+                if (_attempt < 2 && err?.code !== NOT_DEIDENTIFIED && err?.code !== UPLOAD_DECLINED) {
                     setTimeout(() => {
                         if (isLatest() && !this._backgroundSave.error) {
                             this._runBackgroundSave(file, { caseId, attachmentId, saveMode, name, onNewAttachment, _attempt: _attempt + 1 });
@@ -2330,7 +2351,7 @@ export class CasesPage extends LitElement {
                     }, 2000);
                     return;
                 }
-                const error = this.userFacingError(err, t('errors.saveSceneFailed'));
+                const error = [this.userFacingError(err, t('errors.saveSceneFailed')), ...(err?.reasons || [])].join(' ');
                 // Make the failure hard to miss: the scene counts as unsaved again (Save is
                 // enabled) and, if the viewer was closed meanwhile or a later save owns the error
                 // line, a toast says so.
@@ -3019,6 +3040,12 @@ export class CasesPage extends LitElement {
                                             ${this.workflows.renderBlankViewerButton(caseRow)}
                                         </div>
                                     </div>
+                                    ${this.uploadError && this.uploadErrorReasons?.error === this.uploadError
+                                        && this.uploadErrorReasons.lines.length ? html`
+                                        <ul class="upload-error-reasons">
+                                            ${this.uploadErrorReasons.lines.map((line) => html`<li>${line}</li>`)}
+                                        </ul>
+                                    ` : ''}
                                 ` : ''}
                             </div>
                         </div>
@@ -3160,6 +3187,7 @@ export class CasesPage extends LitElement {
                     ` : ''}
                 </div>
             </div>
+            <deidentify-confirm-dialog></deidentify-confirm-dialog>
             <app-dialog
                 id="save-mcs-dialog"
                 .title=${t('files.saveMcsTitle')}

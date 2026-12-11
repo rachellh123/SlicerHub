@@ -32,6 +32,10 @@ export function friendlyCasesError(raw, fallback = 'Something went wrong. Please
     if (code === 'UPLOAD_NETWORK_ERROR') {
         return t('errors.serverUnreachable');
     }
+    // A file refused or held as possibly identifying a patient, or not added: already the browser's own text.
+    if (['NOT_DEIDENTIFIED', 'NEEDS_CONFIRMATION', 'UPLOAD_DECLINED'].includes(code) && text) {
+        return text;
+    }
 
     if (
         /only case admins can|collaborators can invite|pending invite|already on this case|already has a pending/i.test(lower)

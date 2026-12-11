@@ -22,6 +22,7 @@ With object storage, uploads would keep using `@tus/file-store`, on a staging di
 Files are uploaded with the resumable **TUS** protocol in 8 MB chunks (`dev/services/tusUpload.js`, a small in-house client), so large files show real progress, survive dropped connections and stay under proxy body limits.
 
 - Route: `/api/cases/:caseId/files/tus` (`backend/src/routes/caseTus.js`). Case admins and collaborators can upload; read-only members can't.
+- Every upload is checked for details that may identify a patient: its name when it starts, its contents when it finishes. A file that fails is refused and deleted ([deidentification.md](./deidentification.md)).
 - When the last chunk arrives, the backend creates the `attachments` record (owner = the uploader's Keycloak sub) with `storage_key = caseFiles/{uploadId}`.
 - A 401 mid-upload opens the "session ended" dialog and resumes after sign-in ([auth.md](./auth.md)). Signing out with uploads running asks first.
 

@@ -197,6 +197,53 @@ export default {
         not_found: 'Not found',
         owner_only: 'Only the owner can change this',
     },
+    // deidentify/: an upload refused because it may identify a patient. {tag} is a DICOM field's
+    // standard (English) name; {field} is a catalog key naming where something was found.
+    deidentify: {
+        refused: '“{name}” wasn’t added because it may identify a patient. Remove these details and upload it again:',
+        confirm: '“{name}” has details that might identify a patient. They may be fine (dates that were already shifted, for example), but only you can tell. It’s held for {minutes} minutes for you to confirm:',
+        hold_expired: 'That file is no longer waiting for confirmation (it waits {minutes} minutes). Upload it again.',
+        other_files: '(and {count} more files)',
+        more_reasons: '…and {count} more.',
+        unreadable: 'It couldn’t be read, so it couldn’t be checked.',
+        nested_archive: 'It’s an archive inside the archive, which can’t be checked.',
+        nifti_dicom: 'It holds a copy of the DICOM header, which can’t be checked.',
+        document: 'It’s a document or text file, which can’t be checked automatically.',
+        dicom: {
+            not_marked: 'It isn’t marked as de-identified (Patient Identity Removed isn’t YES).',
+            field: '{tag} must be empty.',
+            date: '{tag} has a date.',
+            private: 'It has private (vendor) fields, whose contents can’t be checked.',
+            age: 'Patient’s Age is over 89.',
+            burned_in: 'Its images may have text drawn into them (common in ultrasound and screen captures), which can’t be checked automatically.',
+        },
+        scene: {
+            birth_date: 'The scene keeps the patient’s birth date.',
+            comments: 'The scene keeps comments about the patient.',
+        },
+        photo: {
+            gps: 'The photo’s details include where it was taken.',
+            date: 'The photo’s details include when it was taken.',
+            serial: 'The photo’s details include a device serial number.',
+            owner: 'The photo’s details include the owner’s name.',
+        },
+        text: {
+            date: '{field} has a date.',
+            id_number: '{field} has what looks like a record, ID or phone number.',
+            uid: '{field} has a DICOM UID.',
+            email: '{field} has an email address.',
+            person_name: '{field} has what looks like a person’s name.',
+        },
+        where: {
+            file_name: 'The name',
+            nifti_description: 'The NIfTI description',
+            nifti_extension: 'A NIfTI header extension',
+            nrrd_header: 'The NRRD header',
+            scene_patient: 'The scene’s patient name or ID',
+            scene_dicom: 'A DICOM detail in the scene',
+            scene_names: 'A name in the scene',
+        },
+    },
     registration: {
         not_found: 'Registration request not found',
         legacy_request: 'This request was made before sign-up moved to the sign-in page. Reject it and ask the person to request access again.',

@@ -274,6 +274,15 @@ export const casesPageStyles = css`
         flex: 1;
     }
 
+    /* Why an upload was refused (it may identify a patient), under the upload row */
+    .upload-error-reasons {
+        margin: 0.25rem 0 0;
+        padding-left: 1.25rem;
+        color: var(--color-status-error-fg, #8a1212);
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+    }
+
     /* Download button: a spinner while the access check runs (still, if reduced motion is asked for) */
     .download-spinner {
         width: 14px;

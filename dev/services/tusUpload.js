@@ -9,23 +9,64 @@
 
 import { t } from '../i18n/index.js';
 import { requestReauth, isReauthAvailable } from './reauth.js';
+import { apiErrorText } from './apiResponse.js';
 
 const TUS_VERSION = '1.0.0';
 export const DEFAULT_CHUNK_SIZE = 8 * 1024 * 1024;
 const MAX_CONSECUTIVE_FAILURES = 5;
 
-/** `code` identifies failures the UI maps by kind, independent of the (translated) message. */
+/**
+ * `code` identifies failures the UI maps by kind, independent of the (translated) message.
+ * `reasons`: lines of detail to list under the message (why a file was refused or held).
+ * `uploadUrl`: the upload's URL, for a held one (NEEDS_CONFIRMATION).
+ */
 export class TusError extends Error {
-    constructor(message, status = 0, code = null) {
+    constructor(message, status = 0, code = null, reasons = [], uploadUrl = null) {
         super(message);
         this.name = 'TusError';
         this.status = status;
         this.code = code;
+        this.reasons = reasons;
+        this.uploadUrl = uploadUrl;
     }
 }
 
 export const UPLOAD_NETWORK_ERROR = 'UPLOAD_NETWORK_ERROR';
+/** The server refused the file because it may identify a patient (backend deidentify/). */
+export const NOT_DEIDENTIFIED = 'NOT_DEIDENTIFIED';
+/** The server holds the uploaded file until its uploader confirms it's de-identified. */
+export const NEEDS_CONFIRMATION = 'NEEDS_CONFIRMATION';
+/** The uploader chose not to add a held file. */
+export const UPLOAD_DECLINED = 'UPLOAD_DECLINED';
 const networkError = () => new TusError(t('errors.serverUnreachable'), 0, UPLOAD_NETWORK_ERROR);
+
+/** One line per reason a file was refused or held: "inner/file (and 3 more files): Study Date has a date." */
+function refusalReasons(error) {
+    const lines = (error.reasons || []).map((reason) => {
+        const text = apiErrorText(reason) || reason.message;
+        if (!reason.file) return text;
+        const others = reason.otherFiles ? ` ${t('api.deidentify.other_files', { count: reason.otherFiles })}` : '';
+        return `${reason.file}${others}: ${text}`;
+    });
+    if (error.moreReasons) lines.push(t('api.deidentify.more_reasons', { count: error.moreReasons }));
+    return lines;
+}
+
+/**
+ * The error for a request the server refused: with its reasons when the file may identify a
+ * patient, and for a held file, `uploadUrl`.
+ */
+function requestFailed(response, uploadUrl = null) {
+    let error = null;
+    try {
+        error = JSON.parse(response.body?.() || 'null')?.error;
+    } catch {
+        // not JSON: a plain failure
+    }
+    if (error?.code !== NOT_DEIDENTIFIED && error?.code !== NEEDS_CONFIRMATION) return new TusError(t('uploads.failed'), response.status);
+    return new TusError(apiErrorText(error) || error.message, response.status, error.code, refusalReasons(error),
+        error.code === NEEDS_CONFIRMATION ? uploadUrl : null);
+}
 
 function toBase64(text) {
     let binary = '';
@@ -66,7 +107,7 @@ function sleep(ms, signal) {
 
 /**
  * Default transport: XMLHttpRequest, because fetch cannot report upload progress.
- * A transport resolves { status, header(name) } and rejects with TusError(status 0) on network failure.
+ * A transport resolves { status, header(name), body() } and rejects with TusError(status 0) on network failure.
  */
 export function xhrTransport({ method, url, headers = {}, body, onUploadProgress, signal }) {
     return new Promise((resolve, reject) => {
@@ -83,7 +124,11 @@ export function xhrTransport({ method, url, headers = {}, body, onUploadProgress
                 if (event.lengthComputable) onUploadProgress(event.loaded);
             };
         }
-        xhr.onload = () => resolve({ status: xhr.status, header: (name) => xhr.getResponseHeader(name) });
+        xhr.onload = () => resolve({
+            status: xhr.status,
+            header: (name) => xhr.getResponseHeader(name),
+            body: () => xhr.responseText,
+        });
         xhr.onerror = () => reject(networkError());
         xhr.ontimeout = () => reject(networkError());
         xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
@@ -126,6 +171,7 @@ export async function tusUpload({
     retryDelayMs = 1000
 }) {
     if (!file?.size) throw new TusError(t('uploads.errorEmptyFile'));
+    const send = transport; // without the sign-in prompt, for the clean-up below
     transport = withReauth(transport);
     const base = globalThis.location?.href || 'http://localhost/';
     const common = { 'Tus-Resumable': TUS_VERSION };
@@ -146,9 +192,7 @@ export async function tusUpload({
         signal
     });
     const location = created.header('Location');
-    if (created.status !== 201 || !location) {
-        throw new TusError(t('uploads.failed'), created.status);
-    }
+    if (created.status !== 201 || !location) throw requestFailed(created);
     const uploadUrl = new URL(location, new URL(endpoint, base)).href;
 
     /** Ask the server how much it actually has, so a retry never re-sends or skips bytes. */
@@ -163,40 +207,48 @@ export async function tusUpload({
         return fallback;
     };
 
-    let offset = 0;
-    let failures = 0;
-    report(0);
-    while (offset < file.size) {
-        const chunkStart = offset;
-        const chunkEnd = Math.min(chunkStart + chunkSize, file.size);
-        try {
-            const response = await transport({
-                method: 'PATCH',
-                url: uploadUrl,
-                headers: {
-                    ...common,
-                    'Upload-Offset': String(chunkStart),
-                    'Content-Type': 'application/offset+octet-stream'
-                },
-                body: file.slice(chunkStart, chunkEnd),
-                onUploadProgress: (loaded) => report(chunkStart + loaded),
-                signal
-            });
-            if (response.status !== 204 && response.status !== 200) {
-                throw new TusError(t('uploads.failed'), response.status);
+    try {
+        let offset = 0;
+        let failures = 0;
+        report(0);
+        while (offset < file.size) {
+            const chunkStart = offset;
+            const chunkEnd = Math.min(chunkStart + chunkSize, file.size);
+            try {
+                const response = await transport({
+                    method: 'PATCH',
+                    url: uploadUrl,
+                    headers: {
+                        ...common,
+                        'Upload-Offset': String(chunkStart),
+                        'Content-Type': 'application/offset+octet-stream'
+                    },
+                    body: file.slice(chunkStart, chunkEnd),
+                    onUploadProgress: (loaded) => report(chunkStart + loaded),
+                    signal
+                });
+                if (response.status !== 204 && response.status !== 200) throw requestFailed(response, uploadUrl);
+                const confirmed = Number(response.header('Upload-Offset'));
+                offset = Number.isFinite(confirmed) && confirmed > chunkStart ? confirmed : chunkEnd;
+                failures = 0;
+                report(offset);
+            } catch (err) {
+                if (isAbort(err)) throw err;
+                const status = err instanceof TusError ? err.status : 0;
+                failures += 1;
+                if (!isRetryableStatus(status) || failures > MAX_CONSECUTIVE_FAILURES) throw err;
+                await sleep(retryDelayMs * 2 ** (failures - 1), signal);
+                offset = await serverOffset(chunkStart);
             }
-            const confirmed = Number(response.header('Upload-Offset'));
-            offset = Number.isFinite(confirmed) && confirmed > chunkStart ? confirmed : chunkEnd;
-            failures = 0;
-            report(offset);
-        } catch (err) {
-            if (isAbort(err)) throw err;
-            const status = err instanceof TusError ? err.status : 0;
-            failures += 1;
-            if (!isRetryableStatus(status) || failures > MAX_CONSECUTIVE_FAILURES) throw err;
-            await sleep(retryDelayMs * 2 ** (failures - 1), signal);
-            offset = await serverOffset(chunkStart);
         }
+    } catch (err) {
+        // Don't leave part of the file on the server, unchecked (it would be swept up later anyway).
+        // A refused file is already deleted and a held one is answered for; the server won't
+        // delete a finished upload, so a reply lost after the last chunk can't remove a real file.
+        if (err?.code !== NOT_DEIDENTIFIED && err?.code !== NEEDS_CONFIRMATION) {
+            send({ method: 'DELETE', url: uploadUrl, headers: common }).catch(() => {});
+        }
+        throw err;
     }
 
     return { uploadUrl };

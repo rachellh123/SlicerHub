@@ -9,6 +9,14 @@
  *   3. On completion, onUploadFinish creates a Payload `attachments` record.
  *      storage_key = caseFiles/{uploadId}  (where FileStore actually wrote it)
  *
+ * De-identification (deidentify/, docs/deidentification.md): a file whose name may identify a
+ * patient is refused when the upload is created, before any bytes are sent; one whose contents
+ * may is refused when it finishes, and deleted. Either way the response is 422 with the reasons,
+ * and no record is made. A file with only warnings is held instead (422, NEEDS_CONFIRMATION) until
+ * its uploader confirms it's de-identified:
+ *   POST   /api/cases/:caseId/files/tus/:uploadId/confirmation   records it, noting the confirmation
+ *   DELETE /api/cases/:caseId/files/tus/:uploadId/confirmation   deletes it
+ *
  * Storage backend swap:
  *   @tus/file-store → replace with a custom DataStore that wraps
  *   AzureBlobStore or S3Store when moving to cloud. No route-level changes.
@@ -20,10 +28,30 @@ import { FileStore } from '@tus/file-store';
 import { authenticateToken } from '../middleware/authMiddleware.js';
 import { assertCaseAccess } from '../utils/caseAccess.js';
 import { isOpenWithKey } from '../services/workflows.js';
+import { asyncHandler } from '../middleware/errorHandler.js';
+import { NotFoundError } from '../utils/errors.js';
+import { checkName, checkUpload, refusing, refusalBody, confirmationBody } from '../deidentify/index.js';
+import { createHolds, HOLD_MINUTES } from '../deidentify/holds.js';
+import { deleteAbandonedUploads } from '../services/abandonedUploads.js';
 
 // FileStore writes files flat under this directory as {uploadId}.
 // The storage key is caseFiles/{uploadId} — matches CASE_KEY_PREFIX in contract.js.
 const CASE_FILES_DIR = path.resolve('caseFiles');
+const ABANDONED_SWEEP_MS = 10 * 60 * 1000;
+
+/**
+ * The error @tus/server sends as the response to refuse an upload that may identify a patient.
+ * The log names the reasons only: the file's name may itself identify someone.
+ */
+const findingKeys = (findings) => [...new Set(findings.map((finding) => finding.key))];
+
+function refusal(filename, findings, { caseId, uploadId }) {
+    console.warn('[TUS] upload refused: may identify a patient', { caseId, uploadId, reasons: findingKeys(findings) });
+    return {
+        status_code: 422,
+        body: JSON.stringify(refusalBody(filename, findings)),
+    };
+}
 
 /**
  * Registers the TUS upload route on the Express app.
@@ -34,6 +62,53 @@ const CASE_FILES_DIR = path.resolve('caseFiles');
  */
 export function registerCaseTusRoute(app, payload) {
     const datastore = new FileStore({ directory: CASE_FILES_DIR });
+    const holds = createHolds(datastore);
+    holds.recover().catch((err) => console.warn('[TUS] could not recover held uploads', err?.message));
+
+    // Unfinished uploads were never checked: delete them once idle for an hour (services/abandonedUploads.js).
+    const sweepAbandoned = () => deleteAbandonedUploads(datastore, { directory: CASE_FILES_DIR })
+        .then((count) => { if (count) console.log(`[TUS] deleted ${count} abandoned upload(s)`); })
+        .catch((err) => console.warn('[TUS] abandoned-upload sweep failed', err?.message));
+    sweepAbandoned();
+    setInterval(sweepAbandoned, ABANDONED_SWEEP_MS).unref?.();
+
+    /**
+     * The attachment record for a finished upload (the file is already on disk, under
+     * caseFiles/{uploadId}). `confirmation`: { by, at, warnings } when its uploader confirmed it's
+     * de-identified despite warnings.
+     */
+    async function createAttachment(upload, { caseId, userId, confirmation = null }) {
+        const meta = upload.metadata ?? {};
+        const storageKey = `caseFiles/${upload.id}`;
+        try {
+            return await payload.create({
+                collection: 'attachments',
+                data: {
+                    case:              parseInt(caseId, 10),
+                    storage_key:       storageKey,
+                    // Metadata values are already base64-decoded by @tus/utils — no extra decode needed.
+                    original_filename: meta.filename || upload.id,
+                    mime_type:         meta.filetype || 'application/octet-stream',
+                    size_bytes:        upload.size ?? null,
+                    uploaded_by:       userId,
+                    // The uploader's choice of default; anything malformed is dropped, not fatal.
+                    open_with:         isOpenWithKey(meta.openWith) ? meta.openWith : null,
+                    deidentify_confirmation: confirmation,
+                },
+            });
+        } catch (err) {
+            console.error('[TUS] creating the attachment failed:', {
+                caseId,
+                userId,
+                storageKey,
+                uploadId: upload.id,
+                error: err?.message,
+                details: JSON.stringify(err?.data || err?.errors || ''),
+            });
+            throw err;
+        }
+    }
+
     const tusServer = new TusServer({
         // path is required but overridden by generateUrl below.
         path: '/api/cases',
@@ -61,6 +136,11 @@ export function registerCaseTusRoute(app, payload) {
          */
         async onUploadCreate(req, upload) {
             const expressReq = req.runtime?.node?.req ?? req;
+            const filename = upload.metadata?.filename || '';
+            const nameFindings = checkName(filename);
+            if (nameFindings.length) {
+                throw refusal(filename, nameFindings, { caseId: expressReq.params?.caseId, uploadId: upload.id });
+            }
             return {
                 metadata: {
                     ...(upload.metadata ?? {}),
@@ -83,45 +163,27 @@ export function registerCaseTusRoute(app, payload) {
             const userId = expressReq.tusUploaderSub
                 || expressReq.user?.keycloakSub
                 || null;
-            const meta   = upload.metadata ?? {};
-
-            // Metadata values are already base64-decoded by @tus/utils — no extra decode needed.
-            const originalFilename = meta.filename || upload.id;
-            const mimeType = meta.filetype || 'application/octet-stream';
+            const filename = upload.metadata?.filename || upload.id;
 
             if (!userId) {
                 console.error('[TUS] onUploadFinish: uploader has no Keycloak identity — attachment not created', { caseId, uploadId: upload.id });
                 throw new Error('[TUS] uploader has no Keycloak identity — cannot create attachment record');
             }
 
-            // FileStore writes to CASE_FILES_DIR/{uploadId} — key is caseFiles/{uploadId}
-            const storageKey = `caseFiles/${upload.id}`;
-
-            try {
-                await payload.create({
-                    collection: 'attachments',
-                    data: {
-                        case:              parseInt(caseId, 10),
-                        storage_key:       storageKey,
-                        original_filename: originalFilename,
-                        mime_type:         mimeType,
-                        size_bytes:        upload.size ?? null,
-                        uploaded_by:       userId,
-                        // The uploader's choice of default; anything malformed is dropped, not fatal.
-                        open_with:         isOpenWithKey(meta.openWith) ? meta.openWith : null,
-                    },
+            const findings = await checkUpload(path.join(CASE_FILES_DIR, upload.id), filename);
+            if (refusing(findings).length) {
+                await datastore.remove(upload.id).catch((err) => {
+                    console.error('[TUS] could not delete a refused upload', { caseId, uploadId: upload.id, error: err?.message });
                 });
-            } catch (err) {
-                console.error('[TUS] onUploadFinish failed:', {
-                    caseId,
-                    userId,
-                    storageKey,
-                    uploadId: upload.id,
-                    error: err?.message,
-                    details: JSON.stringify(err?.data || err?.errors || ''),
-                });
-                throw err;
+                throw refusal(filename, findings, { caseId, uploadId: upload.id });
             }
+            if (findings.length) {
+                await holds.hold(upload.id, findingKeys(findings));
+                console.warn('[TUS] upload held for its uploader to confirm', { caseId, uploadId: upload.id, warnings: findingKeys(findings) });
+                throw { status_code: 422, body: JSON.stringify(confirmationBody(filename, findings, HOLD_MINUTES)) };
+            }
+
+            await createAttachment(upload, { caseId, userId });
         },
     });
 
@@ -168,6 +230,34 @@ export function registerCaseTusRoute(app, payload) {
             next(err);
         }
     }
+
+    /** Confirm a held upload is de-identified: it becomes an attachment that notes the confirmation. */
+    const CONFIRMATION_PATH = '/api/cases/:caseId/files/tus/:uploadId/confirmation';
+    app.post(CONFIRMATION_PATH, authenticateToken, requireCaseUploadAccess, asyncHandler(async (req, res) => {
+        const { caseId, uploadId } = req.params;
+        const warnings = await holds.claim(uploadId);
+        if (!warnings) throw NotFoundError.fromKey('deidentify.hold_expired', { minutes: HOLD_MINUTES });
+        let attachment;
+        try {
+            const upload = await datastore.getUpload(uploadId);
+            const userId = req.tusUploaderSub;
+            attachment = await createAttachment(upload, {
+                caseId, userId, confirmation: { by: userId, at: new Date().toISOString(), warnings },
+            });
+        } catch (err) {
+            await holds.release(uploadId, { confirmed: false });
+            throw err;
+        }
+        await holds.release(uploadId, { confirmed: true });
+        console.log('[TUS] held upload confirmed de-identified by its uploader', { caseId, uploadId, warnings });
+        res.status(201).json({ attachment });
+    }));
+
+    /** Don't add a held upload: it's deleted now rather than when the hold runs out. */
+    app.delete(CONFIRMATION_PATH, authenticateToken, requireCaseUploadAccess, asyncHandler(async (req, res) => {
+        if (!await holds.discard(req.params.uploadId)) throw NotFoundError.fromKey('deidentify.hold_expired', { minutes: HOLD_MINUTES });
+        res.status(204).end();
+    }));
 
     // All TUS methods under /api/cases/:caseId/files/tus[/:uploadId]
     app.all(

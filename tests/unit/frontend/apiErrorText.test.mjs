@@ -36,7 +36,7 @@ test('an error without a key, or with one the browser catalog lacks, keeps the s
 });
 
 test('every message the server sends for workflows has browser text', () => {
-    for (const section of ['workflow', 'validation', 'owned_doc']) {
+    for (const section of ['workflow', 'validation', 'owned_doc', 'deidentify']) {
         const sent = keysOf(serverCatalog[section], `${section}.`).filter((key) => !key.startsWith('workflow.seed_'));
         const shown = new Set(keysOf(browserCatalog.api[section], `${section}.`));
         assert.deepEqual(sent.filter((key) => !shown.has(key)), [], `api.${section} is missing keys`);

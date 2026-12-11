@@ -333,6 +333,10 @@ export const Attachments = {
         // What the file opens with by default, for everyone: a menu key ("case:<case-workflows id>"
         // or "viewer:slicerweb" / "viewer:full"; services/workflows.js isOpenWithKey). Empty: the case default.
         { name: 'open_with', type: 'text' },
+        // Set when the upload had de-identification warnings and its uploader confirmed it's
+        // de-identified (routes/caseTus.js): { by: Keycloak sub, at: ISO time, warnings: [catalog keys] }.
+        // Kept as long as the file. Empty: no warnings were found.
+        { name: 'deidentify_confirmation', type: 'json' },
     ],
 };
 

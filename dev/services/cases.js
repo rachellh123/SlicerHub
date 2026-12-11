@@ -1,5 +1,5 @@
 import { API_URL } from '../config.js';
-import { tusUpload } from './tusUpload.js';
+import { tusUpload, TusError, NEEDS_CONFIRMATION, UPLOAD_DECLINED } from './tusUpload.js';
 import { t } from '../i18n/index.js';
 import { parseApiResponse, apiError, readJson } from './apiResponse.js';
 import { NO_TODOS, toBellCount } from '../utils/bellCount.js';
@@ -303,8 +303,26 @@ export function hasActiveUploads() {
     return activeUploads > 0;
 }
 
-/** `openWith`: the file's default for everyone (a menu key, utils/openWith.js); omit for the case default. */
-export async function uploadCaseAttachment(caseId, file, { signal, onProgress, openWith } = {}) {
+/**
+ * A file the server holds for its uploader to confirm is de-identified: add it (the confirmation
+ * is recorded with it), or delete it. Not deleting is harmless: the hold runs out.
+ */
+async function answerHeldUpload(uploadUrl, confirmed) {
+    const url = `${uploadUrl}/confirmation`;
+    if (!confirmed) {
+        await fetch(url, { method: 'DELETE', credentials: 'include' }).catch(() => {});
+        return;
+    }
+    const response = await fetch(url, { method: 'POST', credentials: 'include' });
+    await parseApiResponse(response, t('uploads.failed'), { friendly: true });
+}
+
+/**
+ * `openWith`: the file's default for everyone (a menu key, utils/openWith.js); omit for the case default.
+ * `confirm(err)`: asked when the server holds the file for its uploader to confirm it's
+ * de-identified (err.message, err.reasons); resolves true to add it. Declining throws UPLOAD_DECLINED.
+ */
+export async function uploadCaseAttachment(caseId, file, { signal, onProgress, openWith, confirm } = {}) {
     const endpoint = `${API_URL}/api/cases/${encodeURIComponent(caseId)}/files/tus`;
     activeUploads += 1;
     try {
@@ -319,6 +337,11 @@ export async function uploadCaseAttachment(caseId, file, { signal, onProgress, o
             signal,
             onProgress,
         });
+    } catch (err) {
+        if (err?.code !== NEEDS_CONFIRMATION || !err.uploadUrl) throw err;
+        const confirmed = (await confirm?.(err)) === true;
+        await answerHeldUpload(err.uploadUrl, confirmed);
+        if (!confirmed) throw new TusError(t('uploads.notAdded'), 0, UPLOAD_DECLINED);
     } finally {
         activeUploads -= 1;
     }
@@ -329,11 +352,11 @@ export async function uploadCaseAttachment(caseId, file, { signal, onProgress, o
  * Uploads the file, finds the new attachment record, and deletes the old one for overwrite mode.
  * Returns { attachment } with the raw Payload attachment object.
  */
-export async function savePayloadSlicerWebScene(caseId, attachmentId, file, { saveMode = 'overwrite', name, signal, onProgress, openWith } = {}) {
+export async function savePayloadSlicerWebScene(caseId, attachmentId, file, { saveMode = 'overwrite', name, signal, onProgress, openWith, confirm } = {}) {
     const uploadFile = name ? new File([file], name, { type: file.type }) : file;
     const startedAt = Date.now();
     // The saved file keeps the source's default (`openWith`), overwritten or saved as new.
-    await uploadCaseAttachment(caseId, uploadFile, { signal, onProgress, openWith });
+    await uploadCaseAttachment(caseId, uploadFile, { signal, onProgress, openWith, confirm });
 
     // Find the attachment this upload created: same name, created since the save began.
     // (Not just "the newest one": if the server failed to record the upload, the newest

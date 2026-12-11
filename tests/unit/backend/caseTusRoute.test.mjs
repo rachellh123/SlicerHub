@@ -11,6 +11,8 @@ process.env.AUTH_PROVIDER = 'keycloak';
 const tusPkg = (name) => new URL(`../../../backend/node_modules/@tus/${name}/dist/index.js`, import.meta.url).href;
 
 const uploads = {}; // uploadId -> { id, metadata }
+const removed = []; // upload ids deleted from the store
+const uploadInfo = new Map(); // the store's per-upload info (where holds are kept)
 let tusOptions = null;
 const tusHandled = [];
 mock.module(tusPkg('file-store'), {
@@ -20,7 +22,23 @@ mock.module(tusPkg('file-store'), {
                 if (!uploads[id]) throw new Error('not found');
                 return uploads[id];
             }
+            async remove(id) { removed.push(id); uploadInfo.delete(id); }
+            configstore = {
+                get: async (id) => structuredClone(uploadInfo.get(id)),
+                set: async (id, value) => { uploadInfo.set(id, structuredClone(value)); },
+            };
         }
+    }
+});
+// The checks themselves are tested in deidentify.test.mjs; here, what the route does with their findings.
+const deidentify = { nameFindings: [], fileFindings: [] };
+mock.module('../../../backend/src/deidentify/index.js', {
+    namedExports: {
+        checkName: () => deidentify.nameFindings,
+        checkUpload: async () => deidentify.fileFindings,
+        refusing: (findings) => findings.filter((f) => !f.warn),
+        refusalBody: (name, findings) => ({ error: { code: 'NOT_DEIDENTIFIED', name, reasons: findings } }),
+        confirmationBody: (name, findings) => ({ error: { code: 'NEEDS_CONFIRMATION', name, reasons: findings } }),
     }
 });
 mock.module(tusPkg('server'), {
@@ -65,17 +83,16 @@ const payload = {
 };
 
 const routes = [];
-const app = {
-    all(path, ...handlers) {
-        const keys = [];
-        const pattern = path.replace(/:([^/]+)/g, (_, k) => { keys.push(k); return '([^/]+)'; });
-        routes.push({ re: new RegExp(`^${pattern}$`), keys, handlers });
-    }
+const route = (method) => (path, ...handlers) => {
+    const keys = [];
+    const pattern = path.replace(/:([^/]+)/g, (_, k) => { keys.push(k); return '([^/]+)'; });
+    routes.push({ method, re: new RegExp(`^${pattern}$`), keys, handlers });
 };
+const app = { all: route('*'), post: route('POST'), delete: route('DELETE') };
 registerCaseTusRoute(app, payload);
 
 function dispatch(method, path, user) {
-    const route = routes.find((r) => r.re.test(path));
+    const route = routes.find((r) => (r.method === '*' || r.method === method) && r.re.test(path));
     const m = route.re.exec(path);
     const params = {};
     route.keys.forEach((k, i) => { params[k] = m[i + 1]; });
@@ -103,8 +120,12 @@ const STRANGER = { id: 'kc-stranger', role: 'user', keycloakSub: 'kc-stranger' }
 
 test.beforeEach(() => {
     tusHandled.length = 0;
+    removed.length = 0;
+    deidentify.nameFindings = [];
+    deidentify.fileFindings = [];
     for (const k of Object.keys(roles)) delete roles[k];
     for (const k of Object.keys(uploads)) delete uploads[k];
+    uploadInfo.clear();
     roles['kc-collab:5'] = 'collaborator';
     roles['kc-reader:5'] = 'read_only';
 });
@@ -167,6 +188,73 @@ test("a finished upload stores the uploader's choice of default; a malformed one
     await finish('case:12; drop table');
     await finish(undefined);
     assert.deepEqual(payload.created.map((d) => d.open_with), ['case:12', 'viewer:full', null, null]);
+});
+
+test('an upload whose name may identify a patient is refused before any bytes are sent', async () => {
+    deidentify.nameFindings = [{ key: 'deidentify.text.date' }];
+    const expressReq = { params: { caseId: '5' }, tusUploaderSub: 'kc-collab' };
+    await assert.rejects(
+        tusOptions.onUploadCreate({ runtime: { node: { req: expressReq } } }, { id: 'u2', metadata: { filename: 'ct_2024-03-01.nrrd' } }),
+        (err) => err.status_code === 422 && JSON.parse(err.body).error.code === 'NOT_DEIDENTIFIED',
+    );
+});
+
+test('a finished upload that may identify a patient is deleted, refused and never recorded', async () => {
+    deidentify.fileFindings = [{ key: 'deidentify.dicom.not_marked' }];
+    const req = { runtime: { node: { req: { params: { caseId: '5' }, tusUploaderSub: 'kc-collab' } } } };
+    payload.created.length = 0;
+    await assert.rejects(
+        tusOptions.onUploadFinish(req, { id: 'u3', size: 3, metadata: { filename: 'scan.dcm' } }),
+        (err) => err.status_code === 422 && JSON.parse(err.body).error.reasons[0].key === 'deidentify.dicom.not_marked',
+    );
+    assert.deepEqual(removed, ['u3']);
+    assert.deepEqual(payload.created, []);
+});
+
+test('a finished upload with only warnings is held for its uploader, who can confirm it once', async () => {
+    deidentify.fileFindings = [{ key: 'deidentify.text.date', warn: true }];
+    const meta = { filename: 'Scene.mrb', caseId: '5', uploaderSub: 'kc-collab' };
+    uploads.u4 = { id: 'u4', size: 3, metadata: meta };
+    uploadInfo.set('u4', { id: 'u4', size: 3, metadata: meta });
+    payload.created.length = 0;
+
+    const req = { runtime: { node: { req: { params: { caseId: '5' }, tusUploaderSub: 'kc-collab' } } } };
+    await assert.rejects(
+        tusOptions.onUploadFinish(req, { id: 'u4', size: 3, metadata: meta }),
+        (err) => err.status_code === 422 && JSON.parse(err.body).error.code === 'NEEDS_CONFIRMATION',
+    );
+    assert.deepEqual(payload.created, [], 'nothing is recorded while it is held');
+    assert.deepEqual(removed, []);
+
+    // Only the uploader can answer for it.
+    assert.equal((await dispatch('POST', '/api/cases/5/files/tus/u4/confirmation', OWNER)).status, 404);
+
+    const confirmed = await dispatch('POST', '/api/cases/5/files/tus/u4/confirmation', COLLAB);
+    assert.equal(confirmed.status, 201);
+    assert.equal(payload.created.length, 1);
+    const { deidentify_confirmation: confirmation, uploaded_by: uploadedBy } = payload.created[0];
+    assert.equal(uploadedBy, 'kc-collab');
+    assert.equal(confirmation.by, 'kc-collab');
+    assert.deepEqual(confirmation.warnings, ['deidentify.text.date']);
+
+    const again = await dispatch('POST', '/api/cases/5/files/tus/u4/confirmation', COLLAB);
+    assert.equal(again.error?.statusCode, 404, 'a second confirmation records nothing');
+    const discard = await dispatch('DELETE', '/api/cases/5/files/tus/u4/confirmation', COLLAB);
+    assert.equal(discard.error?.statusCode, 404, 'a confirmed file is not deleted through this route');
+    assert.equal(payload.created.length, 1);
+    assert.deepEqual(removed, []);
+});
+
+test('a held upload its uploader declines is deleted', async () => {
+    deidentify.fileFindings = [{ key: 'deidentify.text.date', warn: true }];
+    const meta = { filename: 'Scene.mrb', caseId: '5', uploaderSub: 'kc-collab' };
+    uploads.u5 = { id: 'u5', size: 3, metadata: meta };
+    uploadInfo.set('u5', { id: 'u5', size: 3, metadata: meta });
+    const req = { runtime: { node: { req: { params: { caseId: '5' }, tusUploaderSub: 'kc-collab' } } } };
+    await assert.rejects(tusOptions.onUploadFinish(req, { id: 'u5', size: 3, metadata: meta }));
+
+    assert.equal((await dispatch('DELETE', '/api/cases/5/files/tus/u5/confirmation', COLLAB)).status, 204);
+    assert.deepEqual(removed, ['u5']);
 });
 
 test('finished uploads cannot be deleted through TUS', () => {
