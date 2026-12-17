@@ -5,6 +5,7 @@ import {
     slicerGuiContainerNameFromSessionKey,
     parseSlicerGuiSessionKey
 } from '../../slicerGui/paths.js';
+import { reconcileSeatNetworks, removeSeatNetwork } from '../../slicerGui/seatNetwork.js';
 
 const docker = new Docker({
     socketPath: process.env.DOCKER_HOST?.replace('unix://', '') || '/var/run/docker.sock'
@@ -58,6 +59,7 @@ export async function listPerUserSlicerGuiContainers() {
 export async function stopSlicerGuiContainer({ sessionKey }) {
     const containerName = slicerGuiContainerNameFromSessionKey(sessionKey);
     await removeIfExists(containerName);
+    await removeSeatNetwork(containerName);
     return { stopped: true, containerName };
 }
 
@@ -80,5 +82,9 @@ export const slicerGuiProvider = {
     async listOrphans() {
         const running = await listPerUserSlicerGuiContainers();
         return running.filter(({ sessionKey }) => !getSession(SESSION_KINDS.SLICER_GUI, sessionKey));
+    },
+    /** Seat networks left behind by a failed start, and peers dropped by a container recreate. */
+    async reconcile() {
+        await reconcileSeatNetworks();
     }
 };

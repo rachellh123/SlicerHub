@@ -31,7 +31,8 @@ Upstream ask (optional): publish a versioned image and keep calling `/usr/local/
 
 ## Seats
 
-- The backend starts `slicer-gui-{userId}` (one per seat, `SLICER_GUI_MAX_SEATS_PER_USER`, default 2) on `slicer-seat-net`, shared only with nginx and the backend: a seat's Python console can't reach the databases or other services.
+- The backend starts `slicer-gui-{userId}-seat{n}` (`SLICER_GUI_MAX_SEATS_PER_USER`, default 2), each on its own network (`…-net`, a /28 from `SLICER_GUI_SEAT_SUBNET_POOL`) shared only with nginx and the backend: a seat's Python console can't reach other seats, the databases or other services. The watchdog removes networks left behind and reconnects nginx/backend if either is recreated.
+- Each seat gets a random VNC password at start (`SLICER_GUI_MANAGED_SEAT=1`): the backend returns it with the open response, the browser passes it to noVNC in a URL fragment (never sent to a server), and the seat's VNC port listens on loopback only. The image's `slicer-gui.seat-contract` label (Dockerfile.base) says it supports this; the backend refuses an older image with a rebuild message, unless `SLICER_GUI_MOUNT_DEV_SCRIPTS` mounts this checkout's `start.sh` and `slicer-vnc.html`.
 - Browser path `/slicer-gui/user-{userId}-seat{n}/…` via nginx, checked per request against the signed-in user.
 - Files are staged into `data/slicer-gui/users/{userId}/seat{n}/`, mounted at `/home/slicer/data`; `slicer_session.py` polls `.open-request.json` and loads the file without restarting Slicer.
 - The page sends heartbeats. Closing the viewer parks the seat for a quick reopen (`SLICER_GUI_WARM_IDLE_SECONDS`, 30 min); a seat without heartbeats stops after `SLICER_GUI_SESSION_TTL_SECONDS`. Sign out everywhere stops the user's seats. Lease and watchdog: `backend/src/sessions/`.

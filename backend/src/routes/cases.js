@@ -355,6 +355,9 @@ export default function casesRoutes(app) {
             throw new NotFoundError('Attachment not found');
         }
 
+        // Case files may hold identifying details: browsers keep no copy in their cache, so
+        // nothing is left behind on a shared computer after sign-out.
+        res.setHeader('Cache-Control', 'no-store');
         const presigned = await storage.getPresignedReadUrl(att.storage_key, 300);
         if (presigned) {
             return res.redirect(302, presigned);
@@ -597,6 +600,8 @@ export default function casesRoutes(app) {
             vncPath: viewerPath,
             sessionId: session.containerName,
             sessionToken: session.sessionToken,
+            // The browser hands this to noVNC in a URL fragment, never a query (kept out of logs).
+            vncPassword: session.vncPassword,
             seatId: session.seatId,
             maxSeats: session.maxSeats,
             userId: launcherUserId,

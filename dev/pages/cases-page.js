@@ -449,6 +449,12 @@ export class CasesPage extends LitElement {
         super.disconnectedCallback();
     }
 
+    willUpdate(changed) {
+        super.willUpdate(changed);
+        // Upload outcomes belong to the case they happened in.
+        if (changed.has('selectedCaseId')) this.uploadError = '';
+    }
+
     updated(changed) {
         if (changed.has('showIframe')) this.syncViewerFocus();
         if (changed.has('selectedCaseId')) {
@@ -1763,6 +1769,9 @@ export class CasesPage extends LitElement {
 
     clearViewerUiState() {
         this.showIframe = false;
+        // A failed save's error and retry belong to the viewer it came from. A save still in
+        // flight is kept so its result reaches the case list (a failure then shows as a toast).
+        if (this._backgroundSave?.error) this._backgroundSave = null;
         this.iframeUrl = 'about:blank';
         this.viewerLoading = false;
         this.viewerLoadingDetail = '';
@@ -1839,6 +1848,7 @@ export class CasesPage extends LitElement {
                 fileName: this.currentFileName,
                 vncPath: data.vncPath || data.slicerGuiUrl || '',
                 sessionToken: this._viewerSessionToken,
+                vncPassword: data.vncPassword || '',
                 seatId: this._viewerSeatId,
                 simplified: this.viewerSimplified,
                 embed: true,
@@ -2203,53 +2213,58 @@ export class CasesPage extends LitElement {
             if (!this.selectedCaseId || this.isSavingScene) return;
             if (!blank && !this.currentAttachmentId) return;
             const caseId = this.selectedCaseId;
+            const attachmentId = this.currentAttachmentId;
+            const target = await this._askSceneSaveTarget({ mode: 'overwrite' });
+            if (!target || this.isSavingScene) return; // cancelled, or another save started meanwhile
             this.isSavingScene = true;
             try {
                 const [file] = await slicer.readFiles([path]);
-                if (blank && !this.currentAttachmentId) {
-                    // Prompt for a filename on the first save from blank mode since we don't
-                    // know what file (if any) the user loaded into the viewer themselves.
-                    const defaultName = this.currentFileName
-                        ? this.currentFileName.replace(/\.[^.]+$/, '')
-                        : '';
-                    const name = await this.promptSaveAsNewName(defaultName);
-                    if (!name) return; // user cancelled
-                    this._runBackgroundSave(file, {
-                        caseId,
-                        attachmentId: null,
-                        saveMode: 'saveAsNew',
-                        name,
-                        onNewAttachment: (attachment) => {
-                            if (!this.currentAttachmentId) {
-                                this.currentAttachmentId = attachment.id;
-                                this.currentFileName = attachment.filenameDownload || attachment.name || name;
-                            }
-                        }
-                    });
-                } else if (this._isMcsFileName(this.currentFileName)) {
-                    const mrbName = this.currentFileName.replace(/\.mcs$/i, '.mrb');
-                    const choice = await this.promptMcsSave(mrbName);
-                    if (!choice) return; // user cancelled
-                    const attachmentId = this.currentAttachmentId;
-                    this._runBackgroundSave(file, {
-                        caseId,
-                        attachmentId,
-                        saveMode: choice === 'overwrite' ? 'overwrite' : 'saveAsNew',
-                        name: mrbName,
-                        onNewAttachment: (attachment) => {
-                            this.currentAttachmentId = attachment.id;
-                            this.currentFileName = attachment.filenameDownload || attachment.name || mrbName;
-                        },
-                    });
-                } else {
-                    this._runBackgroundSave(file, { caseId, attachmentId: this.currentAttachmentId, saveMode: 'overwrite', name: this.currentFileName || undefined });
-                }
+                this._startSceneSave(file, { caseId, attachmentId, mode: 'overwrite', target });
             } catch (err) {
                 this.errorMessage = this.userFacingError(err, t('errors.saveSceneFailed'));
             } finally {
                 this.isSavingScene = false;
             }
         };
+    }
+
+    /**
+     * What a SlicerWeb scene save needs answered before it starts: a blank viewer's scene needs a
+     * name (`name`, if Save as new already asked for one); an .mcs file is saved as an .mrb,
+     * replacing it or as a new file. Null if cancelled.
+     */
+    async _askSceneSaveTarget({ mode, name }) {
+        if (this.viewerKind === VIEWER_KINDS.SLICERWEB && !this.currentAttachmentId) {
+            const saveName = name || await this.promptSaveAsNewName((this.currentFileName || '').replace(/\.[^.]+$/, ''));
+            return saveName ? { blankName: saveName } : null;
+        }
+        if (mode === 'overwrite' && this._isMcsFileName(this.currentFileName)) {
+            const mrbName = this.currentFileName.replace(/\.mcs$/i, '.mrb');
+            const mcsChoice = await this.promptMcsSave(mrbName);
+            return mcsChoice ? { mcsChoice, mrbName } : null;
+        }
+        return { name: mode === 'overwrite' ? (this.currentFileName || name) : name };
+    }
+
+    /** Upload a written scene in the background, as `_askSceneSaveTarget` decided. */
+    _startSceneSave(file, { caseId, attachmentId, mode, target }) {
+        const adopt = (fallbackName) => (attachment) => {
+            this.currentAttachmentId = attachment.id;
+            this.currentFileName = attachment.filenameDownload || attachment.name || fallbackName;
+        };
+        if (target.blankName) {
+            this._runBackgroundSave(file, {
+                caseId, attachmentId: null, saveMode: 'saveAsNew', name: target.blankName,
+                onNewAttachment: (attachment) => { if (!this.currentAttachmentId) adopt(target.blankName)(attachment); },
+            });
+        } else if (target.mcsChoice) {
+            this._runBackgroundSave(file, {
+                caseId, attachmentId, saveMode: target.mcsChoice === 'overwrite' ? 'overwrite' : 'saveAsNew',
+                name: target.mrbName, onNewAttachment: adopt(target.mrbName),
+            });
+        } else {
+            this._runBackgroundSave(file, { caseId, attachmentId, saveMode: mode, name: target.name });
+        }
     }
 
     async _writeSlicerWebScene() {
@@ -2277,10 +2292,13 @@ export class CasesPage extends LitElement {
         this._backgroundSave = { file, caseId, attachmentId, saveMode, name, onNewAttachment, error: null, abortCtrl };
         this.hasUnsavedChanges = false;
         const openWith = this._attachment(caseId, attachmentId)?.openWith || undefined;
+        // A later save (another file, or Save as new) may start before this one ends: only the
+        // latest one owns the error and retry state.
+        const isLatest = () => this._backgroundSave?.abortCtrl === abortCtrl;
         savePayloadSlicerWebScene(caseId, attachmentId, file, { saveMode, name, openWith, signal: abortCtrl.signal })
             .then((result) => {
                 if (abortCtrl.signal.aborted) return;
-                this._backgroundSave = null;
+                if (isLatest()) this._backgroundSave = null;
                 if (result?.attachment) {
                     const normalized = this.normalizePayloadAttachment(result.attachment);
                     this.cases = this.cases.map((c) => {
@@ -2306,18 +2324,24 @@ export class CasesPage extends LitElement {
                 if (err?.name === 'AbortError') return;
                 if (_attempt < 2) {
                     setTimeout(() => {
-                        if (this._backgroundSave && !this._backgroundSave.error) {
+                        if (isLatest() && !this._backgroundSave.error) {
                             this._runBackgroundSave(file, { caseId, attachmentId, saveMode, name, onNewAttachment, _attempt: _attempt + 1 });
                         }
                     }, 2000);
                     return;
                 }
                 const error = this.userFacingError(err, t('errors.saveSceneFailed'));
-                this._backgroundSave = { ...this._backgroundSave, error };
                 // Make the failure hard to miss: the scene counts as unsaved again (Save is
-                // enabled) and, if the viewer was closed meanwhile, a toast says so.
+                // enabled) and, if the viewer was closed meanwhile or a later save owns the error
+                // line, a toast says so.
                 this.hasUnsavedChanges = true;
-                if (!this.showIframe) this.showToast(error);
+                const latest = isLatest();
+                if (latest) {
+                    // With the viewer closed, the toast below is the whole report: nothing
+                    // lingers for the next viewer's header.
+                    this._backgroundSave = this.showIframe ? { ...this._backgroundSave, error } : null;
+                }
+                if (!this.showIframe || !latest) this.showToast(error);
             });
     }
 
@@ -2337,52 +2361,21 @@ export class CasesPage extends LitElement {
             this.errorMessage = t('errors.saveSceneFailed');
             return false;
         }
+        if (mode === 'overwrite' && this.currentAttachmentId && !this.hasUnsavedChanges && this._lastSavedAttachmentId === this.currentAttachmentId) {
+            this.showSaveIndicator(t('files.saved'));
+            return true;
+        }
+
+        const caseId = this.selectedCaseId;
+        const attachmentId = this.currentAttachmentId;
+        // Ask first, so the scene is written only once answered.
+        const target = await this._askSceneSaveTarget({ mode, name });
+        if (!target || this.isSavingScene) return false; // cancelled, or another save started meanwhile
 
         this.isSavingScene = true;
         try {
-            if (mode === 'overwrite' && this.currentAttachmentId && !this.hasUnsavedChanges && this._lastSavedAttachmentId === this.currentAttachmentId) {
-                this.isSavingScene = false;
-                this.showSaveIndicator(t('files.saved'));
-                return true;
-            }
-            const caseId = this.selectedCaseId;
-            const attachmentId = this.currentAttachmentId;
             const file = await this._writeSlicerWebScene();
-            if (isBlankSlicerWeb) {
-                const defaultName = (this.currentFileName || name || '')
-                    .replace(/\.[^.]+$/, '');
-                const saveName = await this.promptSaveAsNewName(defaultName);
-                if (!saveName) { this.isSavingScene = false; return false; }
-                this._runBackgroundSave(file, {
-                    caseId,
-                    attachmentId: null,
-                    saveMode: 'saveAsNew',
-                    name: saveName,
-                    onNewAttachment: (attachment) => {
-                        if (!this.currentAttachmentId) {
-                            this.currentAttachmentId = attachment.id;
-                            this.currentFileName = attachment.filenameDownload || attachment.name || saveName;
-                        }
-                    }
-                });
-            } else if (mode === 'overwrite' && this._isMcsFileName(this.currentFileName)) {
-                const mrbName = this.currentFileName.replace(/\.mcs$/i, '.mrb');
-                const choice = await this.promptMcsSave(mrbName);
-                if (!choice) { return false; }
-                this._runBackgroundSave(file, {
-                    caseId,
-                    attachmentId,
-                    saveMode: choice === 'overwrite' ? 'overwrite' : 'saveAsNew',
-                    name: mrbName,
-                    onNewAttachment: (attachment) => {
-                        this.currentAttachmentId = attachment.id;
-                        this.currentFileName = attachment.filenameDownload || attachment.name || mrbName;
-                    },
-                });
-            } else {
-                const saveName = mode === 'overwrite' ? (this.currentFileName || name) : name;
-                this._runBackgroundSave(file, { caseId, attachmentId, saveMode: mode, name: saveName });
-            }
+            this._startSceneSave(file, { caseId, attachmentId, mode, target });
             return true;
         } catch (err) {
             this.errorMessage = this.userFacingError(err, t('errors.saveSceneFailed'));
