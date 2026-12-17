@@ -200,18 +200,19 @@ export default {
     // deidentify/: an upload refused because it may identify a patient. {tag} is a DICOM field's
     // standard (English) name; {field} is a catalog key naming where something was found.
     deidentify: {
-        refused: '“{name}” wasn’t added because it may identify a patient. Remove these details and upload it again:',
-        confirm: '“{name}” has details that might identify a patient. They may be fine (dates that were already shifted, for example), but only you can tell. It’s held for {minutes} minutes for you to confirm:',
+        refused: '“{name}” wasn’t added because it may contain details that identify a patient.',
+        confirm: '“{name}” is on hold because it has details that might identify a patient. They may be fine (dates that were already shifted, for example), but only you can tell. If it isn’t added within {minutes} minutes, it’s removed.',
         hold_expired: 'That file is no longer waiting for confirmation (it waits {minutes} minutes). Upload it again.',
-        other_files: '(and {count} more files)',
+        other_file: 'and 1 more file',
+        other_files: 'and {count} more files',
         more_reasons: '…and {count} more.',
         unreadable: 'It couldn’t be read, so it couldn’t be checked.',
-        nested_archive: 'It’s an archive inside the archive, which can’t be checked.',
+        nested_archive: 'It’s an archive nested too deeply, or too large, to open and check.',
         nifti_dicom: 'It holds a copy of the DICOM header, which can’t be checked.',
         document: 'It’s a document or text file, which can’t be checked automatically.',
         dicom: {
             not_marked: 'It isn’t marked as de-identified (Patient Identity Removed isn’t YES).',
-            field: '{tag} must be empty.',
+            field: '{tag} still has a value.',
             date: '{tag} has a date.',
             private: 'It has private (vendor) fields, whose contents can’t be checked.',
             age: 'Patient’s Age is over 89.',
@@ -230,6 +231,7 @@ export default {
         text: {
             date: '{field} has a date.',
             id_number: '{field} has what looks like a record, ID or phone number.',
+            ssn: '{field} has what looks like a Social Security number.',
             uid: '{field} has a DICOM UID.',
             email: '{field} has an email address.',
             person_name: '{field} has what looks like a person’s name.',

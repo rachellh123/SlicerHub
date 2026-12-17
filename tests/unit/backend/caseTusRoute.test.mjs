@@ -36,7 +36,7 @@ mock.module('../../../backend/src/deidentify/index.js', {
     namedExports: {
         checkName: () => deidentify.nameFindings,
         checkUpload: async () => deidentify.fileFindings,
-        refusing: (findings) => findings.filter((f) => !f.warn),
+        refusing: (findings) => findings.filter((f) => f.refuses),
         refusalBody: (name, findings) => ({ error: { code: 'NOT_DEIDENTIFIED', name, reasons: findings } }),
         confirmationBody: (name, findings) => ({ error: { code: 'NEEDS_CONFIRMATION', name, reasons: findings } }),
     }
@@ -190,17 +190,17 @@ test("a finished upload stores the uploader's choice of default; a malformed one
     assert.deepEqual(payload.created.map((d) => d.open_with), ['case:12', 'viewer:full', null, null]);
 });
 
-test('an upload whose name may identify a patient is refused before any bytes are sent', async () => {
-    deidentify.nameFindings = [{ key: 'deidentify.text.date' }];
+test('an upload whose name refuses it is refused before any bytes are sent; a name that only holds it is let through', async () => {
     const expressReq = { params: { caseId: '5' }, tusUploaderSub: 'kc-collab' };
-    await assert.rejects(
-        tusOptions.onUploadCreate({ runtime: { node: { req: expressReq } } }, { id: 'u2', metadata: { filename: 'ct_2024-03-01.nrrd' } }),
-        (err) => err.status_code === 422 && JSON.parse(err.body).error.code === 'NOT_DEIDENTIFIED',
-    );
+    const create = () => tusOptions.onUploadCreate({ runtime: { node: { req: expressReq } } }, { id: 'u2', metadata: { filename: 'x.nrrd' } });
+    deidentify.nameFindings = [{ key: 'deidentify.text.email', refuses: true }];
+    await assert.rejects(create(), (err) => err.status_code === 422 && JSON.parse(err.body).error.code === 'NOT_DEIDENTIFIED');
+    deidentify.nameFindings = [{ key: 'deidentify.text.date' }];
+    assert.equal((await create()).metadata.caseId, '5');
 });
 
-test('a finished upload that may identify a patient is deleted, refused and never recorded', async () => {
-    deidentify.fileFindings = [{ key: 'deidentify.dicom.not_marked' }];
+test('a finished upload with a refusing finding is deleted, refused and never recorded', async () => {
+    deidentify.fileFindings = [{ key: 'deidentify.dicom.not_marked', refuses: true }];
     const req = { runtime: { node: { req: { params: { caseId: '5' }, tusUploaderSub: 'kc-collab' } } } };
     payload.created.length = 0;
     await assert.rejects(
@@ -211,8 +211,8 @@ test('a finished upload that may identify a patient is deleted, refused and neve
     assert.deepEqual(payload.created, []);
 });
 
-test('a finished upload with only warnings is held for its uploader, who can confirm it once', async () => {
-    deidentify.fileFindings = [{ key: 'deidentify.text.date', warn: true }];
+test('a finished upload with nothing refusing is held for its uploader, who can confirm it once', async () => {
+    deidentify.fileFindings = [{ key: 'deidentify.text.date' }];
     const meta = { filename: 'Scene.mrb', caseId: '5', uploaderSub: 'kc-collab' };
     uploads.u4 = { id: 'u4', size: 3, metadata: meta };
     uploadInfo.set('u4', { id: 'u4', size: 3, metadata: meta });
@@ -246,7 +246,7 @@ test('a finished upload with only warnings is held for its uploader, who can con
 });
 
 test('a held upload its uploader declines is deleted', async () => {
-    deidentify.fileFindings = [{ key: 'deidentify.text.date', warn: true }];
+    deidentify.fileFindings = [{ key: 'deidentify.text.date' }];
     const meta = { filename: 'Scene.mrb', caseId: '5', uploaderSub: 'kc-collab' };
     uploads.u5 = { id: 'u5', size: 3, metadata: meta };
     uploadInfo.set('u5', { id: 'u5', size: 3, metadata: meta });

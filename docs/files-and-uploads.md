@@ -15,7 +15,7 @@ caseFiles/{uploadId}
 
 The contract is `backend/src/storage/contract.js`. For object storage: implement the contract in an adapter, wire it in `storage/index.js`, and return signed URLs from `getPresignedReadUrl()` so browsers download directly. Azure Blob has no S3 endpoint, so it needs its own adapter (Azure's SDK, signed in with a managed identity); one S3 adapter covers the rest. Planned settings for the S3 adapter: `OBJECT_STORAGE_ENDPOINT`, `_BUCKET`, `_ACCESS_KEY`, `_SECRET_KEY`, `_PREFIX`, `_FORCE_PATH_STYLE`, `_REGION`.
 
-With object storage, uploads would keep using `@tus/file-store`, on a staging disk that survives restarts. A file would move to object storage once it has finished uploading and passed any checks. Opening a file in Full Slicer reads it from local disk today, so it would need to fetch it from object storage first. The plan, including cheaper tiers for archived cases: [hosting.md](./hosting.md#file-storage-and-tiers).
+With object storage, uploads would keep using `@tus/file-store`, on a staging disk that survives restarts. The de-identification checks, holds and clean-up of unfinished uploads would run there as they do now, and a file would move to object storage once it passes or is confirmed. Opening a file in Full Slicer reads it from local disk today, so it would need to fetch it from object storage first. The plan, including cheaper tiers for archived cases: [hosting.md](./hosting.md#file-storage-and-tiers).
 
 ## Uploads
 

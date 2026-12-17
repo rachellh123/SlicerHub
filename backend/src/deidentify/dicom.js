@@ -140,9 +140,9 @@ export function checkDicom(bytes, { complete }) {
     if (age && Number(age[1]) > 89) findings.push({ key: 'deidentify.dicom.age' });
 
     if (String(dataSet.string('x00080016') ?? '').trim().startsWith(ENCAPSULATED_DOCUMENT_SOP)) {
-        findings.push({ key: 'deidentify.document', warn: true });
+        findings.push({ key: 'deidentify.document' });
     } else if (mayHaveBurnedInText(dataSet)) {
-        findings.push({ key: 'deidentify.dicom.burned_in', warn: true });
+        findings.push({ key: 'deidentify.dicom.burned_in' });
     }
     return findings;
 }

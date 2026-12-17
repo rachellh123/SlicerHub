@@ -138,11 +138,11 @@ test('a file refused as possibly identifying a patient fails at once, with its r
     await assert.rejects(run(makeFile(500), { transport }), (err) => {
         assert.equal(err.code, NOT_DEIDENTIFIED);
         assert.equal(err.status, 422);
-        assert.match(err.message, /^“study\.zip” wasn’t added because it may identify a patient/);
+        assert.match(err.message, /^“study\.zip” wasn’t added because it may contain details that identify a patient/);
         assert.deepEqual(err.reasons, [
-            'a/IM1 (and 2 more files): Study Date has a date.',
-            'The name has a date.',
-            '…and 3 more.',
+            { text: 'Study Date has a date.', file: 'a/IM1 · and 2 more files' },
+            { text: 'The name has a date.' },
+            { text: '…and 3 more.' },
         ]);
         return true;
     });
@@ -168,8 +168,8 @@ test('a file held for its uploader to confirm keeps its upload URL, to answer fo
     await assert.rejects(run(makeFile(500), { transport }), (err) => {
         assert.equal(err.code, NEEDS_CONFIRMATION);
         assert.equal(err.uploadUrl, UPLOAD_URL);
-        assert.match(err.message, /It’s held for 15 minutes/);
-        assert.deepEqual(err.reasons, ['Scene.mrml: A DICOM detail in the scene has a date.']);
+        assert.match(err.message, /is on hold .* within 15 minutes/);
+        assert.deepEqual(err.reasons, [{ text: 'A DICOM detail in the scene has a date.', file: 'Scene.mrml' }]);
         return true;
     });
 });

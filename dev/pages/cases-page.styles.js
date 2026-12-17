@@ -274,13 +274,20 @@ export const casesPageStyles = css`
         flex: 1;
     }
 
-    /* Why an upload was refused (it may identify a patient), under the upload row */
-    .upload-error-reasons {
-        margin: 0.25rem 0 0;
-        padding-left: 1.25rem;
-        color: var(--color-status-error-fg, #8a1212);
+    /* Files the last upload didn't add (they may identify a patient); "See why" reopens the dialog */
+    .upload-refused {
+        flex: 1;
         font-size: 0.85rem;
-        overflow-wrap: anywhere;
+        color: var(--color-text-secondary);
+    }
+    .link-button {
+        border: none;
+        background: none;
+        padding: 0;
+        font: inherit;
+        color: var(--color-focus);
+        text-decoration: underline;
+        cursor: pointer;
     }
 
     /* Download button: a spinner while the access check runs (still, if reduced motion is asked for) */
@@ -537,6 +544,9 @@ export const casesPageStyles = css`
     }
 
     .save-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
         font-size: 0.85rem;
         color: var(--color-text-secondary);
         white-space: nowrap;

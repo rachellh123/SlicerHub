@@ -1,12 +1,15 @@
 /**
- * De-identification checks for case uploads (docs/deidentification.md). A file that fails is refused
- * and never stored: the uploader is told which checks failed, without the values found. A file
- * with only warnings ({ warn: true }) is held until its uploader confirms it (holds.js).
+ * De-identification checks for case uploads (docs/deidentification.md). Most findings hold the file
+ * until its uploader confirms it's de-identified (holds.js): they may be fine (shifted dates, a
+ * tool that doesn't mark its output), and only the uploader can tell. A few refuse it outright, and
+ * it's never stored (`refusing`). Either way the uploader is told what was found, never the values.
  *
  * Checked: the file's name, and its contents by type: DICOM headers, NIfTI and NRRD header text,
  * Slicer scenes (.mrml, and inside .mrb), photo details (EXIF). Zip archives, MRBs included, have
- * each file inside checked the same way, names and all. Documents can't be checked, so they're
- * warnings. Other types (meshes, archives other than zip) pass unchecked for now.
+ * each file inside checked the same way, names and all, and so do archives inside them (Slicer
+ * saves each sequence as a .seq.mrb inside the scene), in memory, up to a depth and size. Documents
+ * can't be checked, so the uploader confirms them. Other types (meshes, archives other than zip)
+ * pass unchecked for now.
  */
 
 import fs from 'node:fs';
@@ -24,10 +27,34 @@ const HEAD_BYTES = 2 * 1024 * 1024;
 /** Reasons listed in a refusal; past this, a count. */
 const MAX_REASONS = 10;
 export const NOT_DEIDENTIFIED = 'NOT_DEIDENTIFIED';
-/** Only warnings were found: the file is held until its uploader confirms it's de-identified. */
+/** Nothing refusing was found: the file is held until its uploader confirms it's de-identified. */
 export const NEEDS_CONFIRMATION = 'NEEDS_CONFIRMATION';
 
+/**
+ * Archives inside archives are opened in memory (nothing more on disk), this deep and this big.
+ * Reading one briefly takes about twice its size, so all uploads being checked share a budget:
+ * one waits for memory rather than many at once exhausting it.
+ */
+const MAX_NESTING = 2;
+const NESTED_MAX_BYTES = 64 * 1024 * 1024;
+const NESTED_BUDGET_BYTES = 4 * NESTED_MAX_BYTES;
+let nestedBytesInUse = 0;
+const nestedWaiting = [];
+
+/** Reserve `bytes` of the shared budget, waiting if it's in use; resolves to its release. */
+async function reserveNested(bytes) {
+    while (nestedBytesInUse > 0 && nestedBytesInUse + bytes > NESTED_BUDGET_BYTES) {
+        await new Promise((resolve) => nestedWaiting.push(resolve));
+    }
+    nestedBytesInUse += bytes;
+    return () => {
+        nestedBytesInUse -= bytes;
+        nestedWaiting.splice(0).forEach((resolve) => resolve());
+    };
+}
+
 const openZip = promisify(yauzl.open);
+const openZipBuffer = promisify(yauzl.fromBuffer);
 
 /** Findings for a name: each folder in a path, and the file's name without its type. */
 export function checkName(filePath) {
@@ -56,11 +83,11 @@ function readStreamHead(stream, size) {
     });
 }
 
-/** Documents and text files: anything could be in them, so the uploader confirms (a warning). */
+/** Documents and text files: anything could be in them, so the uploader confirms. */
 const DOCUMENT_TYPES = /\.(pdf|docx?|docm|xlsx?|xlsm|pptx?|odt|ods|odp|rtf|csv|tsv|txt)$/;
 /** In a scene (.mrb), tables and text nodes are saved as these: scene data, not documents. */
 const SCENE_TEXT_TYPES = /\.(csv|tsv|txt)$/;
-const documentWarning = () => [{ key: 'deidentify.document', warn: true }];
+const documentWarning = () => [{ key: 'deidentify.document' }];
 
 const startsWith = (bytes, text, at = 0) => bytes.subarray(at, at + text.length).toString('latin1') === text;
 const isZip = (bytes) => startsWith(bytes, 'PK\x03\x04') || startsWith(bytes, 'PK\x05\x06');
@@ -107,26 +134,50 @@ async function checkContents(source, { inScene = false } = {}) {
     return [];
 }
 
-/** Each file in a zip archive, by name and contents. An archive inside one isn't opened. */
-async function checkArchive(filePath, { isScene }) {
-    const zip = await openZip(filePath, { lazyEntries: true, autoClose: false });
+const isSceneName = (name) => /\.mrb$/i.test(name);
+
+/**
+ * Each file in an open zip archive, by name and contents; an archive inside it is checked the same
+ * way. `path`: where this archive is, for the files it reports ('' at the top). Never rejects: a
+ * file that can't be read, or an archive that breaks partway, adds an "unreadable" finding and
+ * everything found before it is kept.
+ */
+async function checkArchive(zip, { isScene, path = '', depth = 0 }) {
     const openEntry = promisify(zip.openReadStream.bind(zip));
     const findings = [];
     try {
         for await (const entry of zipEntries(zip)) {
-            const file = entry.fileName;
-            const found = checkName(file);
-            if (!file.endsWith('/')) {
-                const source = { name: file, size: entry.uncompressedSize, open: () => openEntry(entry) };
-                found.push(...(await checkContents(source, { inScene: isScene }).catch(() => [{ key: 'deidentify.unreadable' }])
-                    ?? [{ key: 'deidentify.nested_archive' }]));
+            const name = entry.fileName;
+            const file = path + name;
+            findings.push(...checkName(name).map((finding) => ({ ...finding, file })));
+            if (name.endsWith('/')) continue;
+            try {
+                findings.push(...await checkEntry(entry, { name, file, isScene, depth, open: () => openEntry(entry) }));
+            } catch {
+                findings.push({ key: 'deidentify.unreadable', file });
             }
-            findings.push(...found.map((finding) => ({ ...finding, file })));
         }
+    } catch {
+        findings.push({ key: 'deidentify.unreadable', ...(path ? { file: path.slice(0, -1) } : {}) });
     } finally {
         zip.close();
     }
     return findings;
+}
+
+/** Findings for one file in an archive (`file`: its path from the top); an archive is opened in turn. */
+async function checkEntry(entry, { name, file, isScene, depth, open }) {
+    const size = entry.uncompressedSize;
+    const contents = await checkContents({ name, size, open }, { inScene: isScene });
+    if (contents) return contents.map((finding) => ({ ...finding, file }));
+    if (depth + 1 >= MAX_NESTING || size > NESTED_MAX_BYTES) return [{ key: 'deidentify.nested_archive', file }];
+    const release = await reserveNested(2 * size);
+    try {
+        const inner = await openZipBuffer(await readStreamHead(await open(), size), { lazyEntries: true, autoClose: false });
+        return await checkArchive(inner, { isScene: isScene || isSceneName(name), path: `${file}/`, depth: depth + 1 });
+    } finally {
+        release();
+    }
 }
 
 /** A yauzl zip's entries, one at a time. */
@@ -157,8 +208,9 @@ export async function checkUpload(filePath, filename) {
     try {
         const { size } = await fs.promises.stat(filePath);
         const source = { name: String(filename ?? ''), size, path: filePath, open: async () => fs.createReadStream(filePath) };
-        findings.push(...(await checkContents(source)
-            ?? await checkArchive(filePath, { isScene: /\.mrb$/i.test(String(filename ?? '')) })));
+        const contents = await checkContents(source);
+        findings.push(...(contents ?? await checkArchive(await openZip(filePath, { lazyEntries: true, autoClose: false }),
+            { isScene: isSceneName(String(filename ?? '')) })));
     } catch {
         findings.push({ key: 'deidentify.unreadable' });
     }
@@ -192,11 +244,31 @@ function reasonList(findings) {
     };
 }
 
-/** Findings that refuse a file outright; the rest are warnings the uploader may confirm. */
-export const refusing = (findings) => findings.filter((finding) => !finding.warn);
+/**
+ * DICOM fields about the patient or their family that must be removed outright (Table E.1-1 X) and
+ * that no de-identified file has a reason to keep. Most X fields are descriptions or equipment
+ * details: those hold the file instead.
+ */
+export const ALWAYS_REMOVED_DICOM = new Set([
+    "Patient's Address", "Patient's Telephone Numbers", "Patient's Telecom Information",
+    'Other Patient Names', 'Other Patient IDs', 'Other Patient IDs Sequence', "Patient's Birth Name",
+    "Patient's Mother's Birth Name", 'Medical Record Locator', 'Insurance Plan Identification',
+    'Admission ID', 'Responsible Person',
+    "Person's Address", "Person's Telephone Numbers", "Person's Telecom Information",
+]);
+const REFUSING_KEYS = new Set(['deidentify.text.email', 'deidentify.text.ssn']);
 
-/** The refusal for `filename`, as the JSON error body the API sends ({ error: ... }). */
+/** Findings that refuse a file outright, where "it's fine" is very unlikely; the rest hold it. */
+export const refusing = (findings) => findings.filter(({ key, vars }) => REFUSING_KEYS.has(key)
+    || (key === 'deidentify.dicom.field' && ALWAYS_REMOVED_DICOM.has(vars?.tag)));
+
+/**
+ * The refusal for `filename`, as the JSON error body the API sends ({ error: ... }). The refusing
+ * findings come first; the rest are listed too, so one round of fixes covers everything.
+ */
 export function refusalBody(filename, findings) {
+    const refused = refusing(findings);
+    findings = [...refused, ...findings.filter((finding) => !refused.includes(finding))];
     return {
         error: {
             code: NOT_DEIDENTIFIED,
@@ -209,7 +281,7 @@ export function refusalBody(filename, findings) {
 }
 
 /**
- * The answer for a file held until its uploader confirms it's de-identified (only warnings found).
+ * The answer for a file held until its uploader confirms it's de-identified (nothing refusing found).
  * `confirmMinutes`: how long it's held.
  */
 export function confirmationBody(filename, warnings, confirmMinutes) {

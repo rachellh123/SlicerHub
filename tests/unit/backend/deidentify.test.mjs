@@ -4,12 +4,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { checkName, checkUpload, refusalBody } from '../../../backend/src/deidentify/index.js';
+import { checkName, checkUpload, refusing, refusalBody } from '../../../backend/src/deidentify/index.js';
 import { identifierKinds } from '../../../backend/src/deidentify/patterns.js';
 import { checkPhoto } from '../../../backend/src/deidentify/formats.js';
 import { dicomFile, sequenceItem, zipFile, niftiFile, mrmlScene, jpegWithExif, plainJpeg } from './helpers/deidentifyFixtures.mjs';
 
-// Uploads that may identify a patient are refused (notes/deidentification.md, step 1).
+// Uploads that may identify a patient are held for their uploader to confirm, or for a few
+// findings refused outright (docs/deidentification.md).
 
 const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'deidentify-test-'));
 test.after(() => fs.rm(dir, { recursive: true, force: true }));
@@ -28,7 +29,10 @@ test('names with dates, record numbers, UIDs, emails or DICOM person names are f
     assert.deepEqual(identifierKinds('ct 01/03/2024'), ['date']);
     assert.deepEqual(identifierKinds('Mar 1, 2024 MRI'), ['date']);
     assert.deepEqual(identifierKinds('mrn 1234567'), ['id_number']);
-    assert.deepEqual(identifierKinds('123-45-6789'), ['id_number']);
+    assert.deepEqual(identifierKinds('123-45-6789'), ['ssn']);
+    assert.deepEqual(identifierKinds('jane.doe@example.org_ct'), ['email']);
+    assert.deepEqual(identifierKinds('liver_seg@0.5mm'), [], 'a resolution, not an email');
+    assert.deepEqual(identifierKinds('T1@3.0T'), [], 'a field strength, not an email');
     assert.deepEqual(identifierKinds('1.2.840.113619.2.55.3'), ['uid']);
     assert.deepEqual(identifierKinds('from jane@example.org'), ['email']);
     assert.deepEqual(identifierKinds('Doe^Jane'), ['person_name']);
@@ -118,13 +122,25 @@ test("an MRB is refused for the patient's birth date or name in its scene, namin
     assert.ok(findings.every((f) => f.file === 'Scene/Scene.mrml'));
 });
 
-test("a scene's study date is only a warning, since a scene can't say whether it was shifted", async () => {
-    const scene = (attributes) => zipFile([{ name: 'Scene.mrml', data: mrmlScene({ attributes }) }]);
-    const warned = await check(scene({ 'DICOM.StudyDate': '20240301' }), 'Scene.mrb');
-    assert.deepEqual(warned.map((f) => [f.key, f.warn]), [['deidentify.text.date', true]]);
+test('only emails, SSN-shaped numbers and DICOM fields about the patient refuse a file; the rest hold it', async () => {
+    const refused = (findings) => refusing(findings).map((f) => f.vars?.tag ?? f.key);
+    assert.deepEqual(refused(checkName('jane.doe@example.org scan.nii')), ['deidentify.text.email']);
+    assert.deepEqual(refused(checkName('123-45-6789.nrrd')), ['deidentify.text.ssn']);
+    assert.deepEqual(refused(checkName('MRN 1234567 2024-03-01.nrrd')), [], 'record numbers and dates hold');
+    assert.deepEqual(refused(await check(dicomFile([[[0x0010, 0x1040], 'LO', '1 Main St']]), 'IM1.dcm')), ["Patient's Address"]);
+    assert.deepEqual(refused(await check(dicomFile([[[0x0008, 0x1030], 'LO', 'CT chest']], { marked: false }), 'IM1.dcm')), [],
+        'a study description or an unmarked file holds');
 
-    const both = await check(scene({ 'DICOM.StudyDate': '20240301', 'DICOM.PatientBirthDate': '19500101' }), 'Scene.mrb');
-    assert.deepEqual(both.filter((f) => !f.warn).map((f) => f.key), ['deidentify.scene.birth_date']);
+    const scene = zipFile([{ name: 'Scene.mrml', data: mrmlScene({ attributes: { 'DICOM.StudyDate': '20240301', 'DICOM.PatientBirthDate': '19500101' } }) }]);
+    assert.deepEqual(refused(await check(scene, 'Scene.mrb')), [], "a scene's dates hold: it can't say whether they were shifted");
+});
+
+test('a refusal lists what refused it first, then what would have held it', () => {
+    const { error } = refusalBody('a.nrrd', [
+        { key: 'deidentify.text.date', vars: { field: 'deidentify.where.file_name' } },
+        { key: 'deidentify.text.email', vars: { field: 'deidentify.where.file_name' } },
+    ]);
+    assert.deepEqual(error.reasons.map((r) => r.key), ['deidentify.text.email', 'deidentify.text.date']);
 });
 
 test('a scene names its patient "Family, Given" only where a name is expected', async () => {
@@ -132,17 +148,47 @@ test('a scene names its patient "Family, Given" only where a name is expected', 
     assert.deepEqual([...new Set(keys(findings))], ['deidentify.text.person_name']);
 });
 
-test('in a zip, DICOM files are found without their type, folder names are checked, and archives inside are refused', async () => {
-    const zip = zipFile([
-        { name: 'Doe^Jane/IM0001', data: dicomFile([], { marked: false }) },
-        { name: 'inner.zip', data: zipFile([]) },
-    ]);
+test('in a zip, DICOM files are found without their type, and folder names are checked', async () => {
+    const zip = zipFile([{ name: 'Doe^Jane/IM0001', data: dicomFile([], { marked: false }) }]);
     const findings = await check(zip, 'study.zip');
     assert.deepEqual(findings.map((f) => `${f.file} ${f.key}`).sort(), [
         'Doe^Jane/IM0001 deidentify.dicom.not_marked',
         'Doe^Jane/IM0001 deidentify.text.person_name',
-        'inner.zip deidentify.nested_archive',
     ]);
+});
+
+test("a scene's sequences (.seq.mrb inside the .mrb) are opened and checked as scene files", async () => {
+    const sequence = zipFile([
+        { name: 'Camera.seq.mrml', data: mrmlScene({ patientName: 'Doe^Jane' }) },
+        { name: 'Table.csv', data: 'time,value\n0,1\n' },
+    ]);
+    const scene = zipFile([{ name: 'Scene/Data/Camera.seq.mrb', data: sequence }]);
+    const findings = await check(scene, 'Scene.mrb');
+    assert.deepEqual([...new Set(findings.map((f) => `${f.file} ${f.key}`))], [
+        'Scene/Data/Camera.seq.mrb/Camera.seq.mrml deidentify.text.person_name',
+    ]);
+    assert.deepEqual(await check(zipFile([{ name: 'Camera.seq.mrb', data: zipFile([{ name: 'a.mrml', data: mrmlScene({}) }]) }]), 'Scene.mrb'), []);
+});
+
+test('an archive that breaks partway keeps what was found before it, so a refusing finding still refuses', async () => {
+    const zip = zipFile([
+        { name: 'a/IM1', data: dicomFile([[[0x0010, 0x1040], 'LO', '1 Main St']]) },
+        { name: 'a/IM2', data: dicomFile([]) },
+    ]);
+    // Claim one more file than the archive has: reading its entries fails after the first two.
+    zip.writeUInt16LE(zip.readUInt16LE(zip.length - 12) + 1, zip.length - 12);
+    zip.writeUInt16LE(zip.readUInt16LE(zip.length - 14) + 1, zip.length - 14);
+    const findings = await check(zip, 'study.zip');
+    assert.ok(findings.some((f) => f.vars?.tag === "Patient's Address"), 'the address found first is kept');
+    assert.ok(keys(findings).includes('deidentify.unreadable'));
+    assert.equal(refusing(findings).length, 1);
+});
+
+test('archives nested deeper than one level hold the file, unopened', async () => {
+    const deep = zipFile([{ name: 'a.zip', data: zipFile([{ name: 'b.zip', data: zipFile([]) }]) }]);
+    const findings = await check(deep, 'outer.zip');
+    assert.deepEqual(findings.map((f) => `${f.file} ${f.key}`), ['a.zip/b.zip deidentify.nested_archive']);
+    assert.deepEqual(refusing(findings), [], 'a warning: the uploader confirms its contents');
 });
 
 test('NIfTI descriptions are checked, gzipped or not; ordinary converter notes pass', async () => {
@@ -163,43 +209,43 @@ test('photos are refused for when they were taken; a photo without details passe
     assert.deepEqual(await check(plainJpeg(), 'photo.jpg'), []);
 });
 
-const warnings = (findings) => findings.filter((f) => f.warn).map((f) => (f.file ? `${f.file} ${f.key}` : f.key));
+const held = (findings) => findings.filter((f) => !refusing([f]).length).map((f) => (f.file ? `${f.file} ${f.key}` : f.key));
 
-test('documents and text files are warnings, found by type or by contents', async () => {
-    assert.deepEqual(warnings(await check(Buffer.from('%PDF-1.7'), 'scan')), ['deidentify.document'], 'a PDF without its type');
-    assert.deepEqual(warnings(await check(zipFile([{ name: 'word/document.xml', data: '<w/>' }]), 'letter.docx')), ['deidentify.document'],
+test('documents and text files hold the file, found by type or by contents', async () => {
+    assert.deepEqual(held(await check(Buffer.from('%PDF-1.7'), 'scan')), ['deidentify.document'], 'a PDF without its type');
+    assert.deepEqual(held(await check(zipFile([{ name: 'word/document.xml', data: '<w/>' }]), 'letter.docx')), ['deidentify.document'],
         'Office files are zips, but are documents');
-    assert.deepEqual(warnings(await check(Buffer.from('a,b'), 'patients.csv')), ['deidentify.document']);
-    assert.deepEqual(warnings(await check(zipFile([{ name: 'notes.txt', data: 'x' }]), 'files.zip')), ['notes.txt deidentify.document']);
+    assert.deepEqual(held(await check(Buffer.from('a,b'), 'patients.csv')), ['deidentify.document']);
+    assert.deepEqual(held(await check(zipFile([{ name: 'notes.txt', data: 'x' }]), 'files.zip')), ['notes.txt deidentify.document']);
 });
 
-test("a scene's own tables and text are scene data, but a document in it is still a warning", async () => {
+test("a scene's own tables and text are scene data, but a document in it still holds the file", async () => {
     const mrb = zipFile([
         { name: 'Scene/Scene.mrml', data: mrmlScene() },
         { name: 'Scene/Data/Measurements.tsv', data: 'a\tb' },
         { name: 'Scene/Data/Notes.txt', data: 'x' },
         { name: 'Scene/Data/report.pdf', data: '%PDF-1.7' },
     ]);
-    assert.deepEqual(warnings(await check(mrb, 'Scene.mrb')), ['Scene/Data/report.pdf deidentify.document']);
+    assert.deepEqual(held(await check(mrb, 'Scene.mrb')), ['Scene/Data/report.pdf deidentify.document']);
 });
 
 test('meshes are not checked', async () => {
     assert.deepEqual(await check(Buffer.from('solid heart\nendsolid'), 'heart.stl'), []);
 });
 
-test('DICOM images that may have text drawn in them are warnings, unless the file says otherwise', async () => {
-    const dicomWarnings = async (fields) => warnings(await check(dicomFile(fields), 'IM0001.dcm'));
+test('DICOM images that may have text drawn in them hold the file, unless the file says otherwise', async () => {
+    const dicomHeld = async (fields) => held(await check(dicomFile(fields), 'IM0001.dcm'));
     const MODALITY = [0x0008, 0x0060];
     const BURNED_IN = [0x0028, 0x0301];
-    assert.deepEqual(await dicomWarnings([[MODALITY, 'CS', 'US']]), ['deidentify.dicom.burned_in']);
-    assert.deepEqual(await dicomWarnings([[MODALITY, 'CS', 'CT'], [BURNED_IN, 'CS', 'YES']]), ['deidentify.dicom.burned_in']);
-    assert.deepEqual(await dicomWarnings([[MODALITY, 'CS', 'CT']]), []);
-    assert.deepEqual(await dicomWarnings([[MODALITY, 'CS', 'US'], [BURNED_IN, 'CS', 'NO']]), []);
-    assert.deepEqual(await dicomWarnings([[MODALITY, 'CS', 'US'],
+    assert.deepEqual(await dicomHeld([[MODALITY, 'CS', 'US']]), ['deidentify.dicom.burned_in']);
+    assert.deepEqual(await dicomHeld([[MODALITY, 'CS', 'CT'], [BURNED_IN, 'CS', 'YES']]), ['deidentify.dicom.burned_in']);
+    assert.deepEqual(await dicomHeld([[MODALITY, 'CS', 'CT']]), []);
+    assert.deepEqual(await dicomHeld([[MODALITY, 'CS', 'US'], [BURNED_IN, 'CS', 'NO']]), []);
+    assert.deepEqual(await dicomHeld([[MODALITY, 'CS', 'US'],
         [[0x0012, 0x0064], 'SQ', [sequenceItem([[[0x0008, 0x0100], 'SH', '113101']])]]]), [], 'pixels cleaned by the de-identifier');
-    assert.deepEqual(await dicomWarnings([[[0x0008, 0x0016], 'UI', '1.2.840.10008.5.1.4.1.1.7']]), ['deidentify.dicom.burned_in'],
+    assert.deepEqual(await dicomHeld([[[0x0008, 0x0016], 'UI', '1.2.840.10008.5.1.4.1.1.7']]), ['deidentify.dicom.burned_in'],
         'secondary capture');
-    assert.deepEqual(await dicomWarnings([[[0x0008, 0x0016], 'UI', '1.2.840.10008.5.1.4.1.1.104.1']]), ['deidentify.document'],
+    assert.deepEqual(await dicomHeld([[[0x0008, 0x0016], 'UI', '1.2.840.10008.5.1.4.1.1.104.1']]), ['deidentify.document'],
         'a PDF wrapped in DICOM');
 });
 

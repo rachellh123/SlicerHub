@@ -1,8 +1,9 @@
 /**
  * Patterns for identifiers in short free text: file names, and text fields in file headers.
  * Each finds a kind of HIPAA Safe Harbor identifier: a full date (a year alone is allowed), a
- * record-like number, a DICOM UID, an email address, a DICOM-style person name ("Family^Given").
- * They lean towards finding too much: a file that matches is refused, and can be renamed.
+ * record-like number, an SSN-shaped number, a DICOM UID, an email address, a DICOM-style person
+ * name ("Family^Given"). They lean towards finding too much: most only hold the file for its
+ * uploader to confirm (an email or SSN refuses it: index.js `refusing`), and it can be renamed.
  */
 
 // A number's edges: not inside a longer number or a decimal ("0.20240301" is not a date).
@@ -31,21 +32,24 @@ const ALL_DATES = DATE_PATTERNS.map((re) => new RegExp(re.source, `${re.flags}g`
 const withoutDates = (text) => ALL_DATES.reduce((rest, re) => rest.replace(re, ' '), text);
 
 // Medical record, account and phone numbers: seven or more digits not starting with 0
-// ("IM0000123" is a counter), or written as an SSN or phone number. (Not phone numbers with
-// spaces alone: "sizes: 256 256 1024" is an image size.)
+// ("IM0000123" is a counter), or written as a phone number. (Not phone numbers with spaces
+// alone: "sizes: 256 256 1024" is an image size.)
 const NUMBER_PATTERNS = [
     new RegExp(`${START}[1-9]\\d{6,}${END}`),
-    new RegExp(`${START}\\d{3}-\\d{2}-\\d{4}${END}`),
     new RegExp(`${START}(?:\\(\\d{3}\\) ?|\\d{3}[-.])\\d{3}[-.]\\d{4}${END}`),
 ];
+const SSN_PATTERN = new RegExp(`${START}\\d{3}-\\d{2}-\\d{4}${END}`);
 
 const KINDS = {
     date: (text) => DATE_PATTERNS.some((re) => re.test(text)),
     // A date isn't counted again as a number.
     id_number: (text) => NUMBER_PATTERNS.some((re) => re.test(withoutDates(text))),
+    // Written as a US Social Security number (refused outright: index.js).
+    ssn: (text) => SSN_PATTERN.test(withoutDates(text)),
     // DICOM UIDs: digits in five or more dotted parts, starting 1. or 2.
     uid: (text) => new RegExp(`${START}[12](?:\\.\\d+){4,}${END}`).test(text),
-    email: (text) => /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.test(text),
+    // Ends in a letters-only domain (.org, .ca), so "seg@0.5mm" and "T1@3.0T" aren't emails.
+    email: (text) => /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![A-Za-z])/.test(text),
     // DICOM person names separate family and given names with ^.
     person_name: (text) => /\p{L}{2,}\^\p{L}{2,}/u.test(text),
 };

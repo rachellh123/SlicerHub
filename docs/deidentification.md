@@ -2,10 +2,10 @@
 
 SlicerHub holds **de-identified data only** (US sites, HIPAA Safe Harbor). Every file uploaded to a case is checked on the server before it's recorded. Each finding is either:
 
-- **Refusing**: something the checks can verify identifies a patient. The file is **refused and never stored**.
-- **A warning**: something that might, but only a person can tell. The file is **held** until its uploader confirms it's de-identified, and the confirmation is recorded with it ([Confirming a held file](#confirming-a-held-file)).
+- **Holding** (almost everything): something that might identify a patient, but may be fine, and only a person can tell (a date that was already shifted, a de-identifier that doesn't mark its output, a document). The file is **held** until its uploader confirms it's de-identified, and the confirmation is recorded with it ([Confirming a held file](#confirming-a-held-file)).
+- **Refusing** (a short list): an identifier no de-identified file has a reason to carry. The file is **refused and never stored**: an email address or an SSN-shaped number (`123-45-6789`) in a name or header, or one of the DICOM fields about the patient or their family listed in `ALWAYS_REMOVED_DICOM` (`deidentify/index.js`): address, telephone and telecom details, other names and IDs, birth and mother's birth names, medical record locator, insurance plan ID, admission ID, responsible person.
 
-Warnings today: documents and text files, DICOM images that may have text drawn into them, and a date in a Slicer scene's DICOM details. Everything else refuses.
+Both are shown in a dialog. Files refused in a multi-file upload are listed together in one dialog at the end, and the upload row keeps a "See why" link to it; the other files carry on.
 
 Uploads that are started but never finished are deleted: by the browser when cancelled or failed, otherwise once nothing has arrived for an hour ([Unfinished uploads](#unfinished-uploads)).
 
@@ -15,19 +15,21 @@ Code: `backend/src/deidentify/`, called from `backend/src/routes/caseTus.js`. Te
 
 | Decision | Choice | Why |
 |---|---|---|
-| What happens to a file with a refusing finding | Refused and deleted. No override, no record. | Identifying data never rests on the server. People clean the file and upload it again. |
-| What happens to a file with only warnings | Held, hidden, for 15 minutes; added if its uploader confirms it's de-identified, deleted otherwise | Some findings can't be settled by machine (see below). Refusing them would block correctly de-identified files; holding keeps the file invisible until someone vouches for it. |
+| Refuse or hold | Hold, except the short refusing list above (decided 2026-12-11) | Refusing everything blocked correctly de-identified research data (shifted dates, unmarked DICOM, vendor fields, phone photos). Holding puts the decision with the person who knows the file, as toolkit approvals do, and records it. The refusing list is kept short so the dialog stays meaningful: it only appears when something very likely is wrong. |
+| What happens to a file with a refusing finding | Refused and deleted. No override, no record. All its findings are listed, refusing ones first, so one round of fixes covers everything. | Identifying data never rests on the server. People clean the file and upload it again. |
+| What happens to a file with no refusing finding | Held, hidden, for 15 minutes; added if its uploader confirms it's de-identified, deleted if they decline, close the dialog, or wait | Holding keeps the file invisible until someone vouches for it. |
+| Several held files in one upload | The uploader can give the same answer for the other held files in that upload | Avoids one dialog per file for, say, 40 files with dates in their names. Each file still gets its own recorded confirmation. |
 | Who confirms a held file | The uploader | They know the file. Nobody waits on an admin. |
 | How long a held file waits | 15 minutes, then it's deleted | Long enough to read the dialog; a possibly identifying file doesn't linger. `HOLD_MINUTES` in `deidentify/holds.js`. |
-| Where a confirmation is recorded | On the attachment (`deidentify_confirmation`: who, when, which warnings by key) | It lasts as long as the file, unlike the auth audit log (30 days). The file list shows "De-identification confirmed by the uploader". |
-| Scene dates (study and series dates in a scene's DICOM details) | Warning | A scene made from DICOM keeps these dates but, unlike DICOM, doesn't say whether they were shifted, so the scene would be refused even when its DICOM passed. |
-| Names outside DICOM | Only `Family^Given` (refusing), for now | General name detection (such as `Smith_John`) needs name lists and would warn on many ordinary names; revisit as a warning. |
-| Documents and text files (PDF, Word, Excel, PowerPoint, OpenDocument, RTF, CSV/TSV, TXT, and PDFs wrapped in DICOM) | Warning | Referral letters, reports and patient lists are the likeliest accidental upload, and can't be checked by machine. One click makes someone look. Found by type and, for PDF and old Office files, by contents, so renaming doesn't skip it. Inside an MRB, `.csv`/`.tsv`/`.txt` are the scene's tables and text nodes, not documents, and aren't warned on (it would prompt on every scene save). |
-| Text drawn into DICOM images | Warning, when Burned In Annotation (0028,0301) is YES, or when it's absent and the image is ultrasound, a secondary capture, or another kind that often has it (IVUS, OT, XC, ES, GM, DOC) | Ultrasound and screen captures often carry the patient's name in the pixels, which a header check can't see. Not warned when the file says Burned In Annotation is NO, or that the de-identifier cleaned the pixels (Clean Pixel Data option, code 113101). Reading the pixels (text recognition) is a later step. |
+| Where a confirmation is recorded | On the attachment (`deidentify_confirmation`: who, when, which findings by key, in its `warnings` field) | It lasts as long as the file, unlike the auth audit log (30 days). The file list shows "De-identification confirmed by the uploader". |
+| Scene dates (study and series dates in a scene's DICOM details) | Hold | A scene made from DICOM keeps these dates but, unlike DICOM, doesn't say whether they were shifted, so the scene would be refused even when its DICOM passed. |
+| Names outside DICOM | Only `Family^Given` (holds), for now | General name detection (such as `Smith_John`) needs name lists and would hold many ordinary names; revisit. |
+| Documents and text files (PDF, Word, Excel, PowerPoint, OpenDocument, RTF, CSV/TSV, TXT, and PDFs wrapped in DICOM) | Hold | Referral letters, reports and patient lists are the likeliest accidental upload, and can't be checked by machine. One click makes someone look. Found by type and, for PDF and old Office files, by contents, so renaming doesn't skip it. Inside an MRB, `.csv`/`.tsv`/`.txt` are the scene's tables and text nodes, not documents, and don't hold the file (it would prompt on every scene save). |
+| Text drawn into DICOM images | Hold, when Burned In Annotation (0028,0301) is YES, or when it's absent and the image is ultrasound, a secondary capture, or another kind that often has it (IVUS, OT, XC, ES, GM, DOC) | Ultrasound and screen captures often carry the patient's name in the pixels, which a header check can't see. Not held when the file says Burned In Annotation is NO, or that the de-identifier cleaned the pixels (Clean Pixel Data option, code 113101). Reading the pixels (text recognition) is a later step. |
 | Unfinished uploads | Deleted by the browser when cancelled or failed; otherwise once nothing has arrived for an hour | Their contents were never checked, and nothing points to them. The upload client can't resume after a reload, so an idle upload can't be finished; an hour leaves time to sign in again mid-upload. `ABANDONED_AFTER_MINUTES` in `services/abandonedUploads.js`. |
-| DICOM option: patient characteristics (sex, age, size, weight) | Accepted | Not Safe Harbor identifiers, and modelling often needs them. Ages over 89 are still refused. |
+| DICOM option: patient characteristics (sex, age, size, weight) | Accepted | Not Safe Harbor identifiers, and modelling often needs them. Ages over 89 still hold the file. |
 | DICOM option: clean descriptors, structured content, graphics | Accepted | Descriptions such as Series Description are needed to work with the images. "Cleaned" can't be confirmed by machine, so the tool that cleaned them is trusted. |
-| DICOM option: shifted dates | Accepted when the file says its dates were shifted (Longitudinal Temporal Information Modified (0028,0303) = `MODIFIED`) | Research sets such as TCIA's shift dates and keep the intervals between scans. This is Expert Determination, not Safe Harbor. A patient's birth date is refused even when dates are shifted. |
+| DICOM option: shifted dates | Accepted when the file says its dates were shifted (Longitudinal Temporal Information Modified (0028,0303) = `MODIFIED`) | Research sets such as TCIA's shift dates and keep the intervals between scans. This is Expert Determination, not Safe Harbor. A patient's birth date still holds the file even when dates are shifted. |
 | DICOM options not accepted | Full dates, original UIDs, device identity, institution identity, private fields | Safe Harbor identifiers (dates, device serial numbers, locations smaller than a state), or contents that can't be known. |
 | Fields the standard fills with a dummy value or a new UID | Trusted, if the file is marked de-identified | A dummy value can't be told apart from a real one by machine. |
 
@@ -35,16 +37,18 @@ To change an accepted option, edit `ACCEPTED_OPTIONS` or `SHIFTED_DATES_OPTION` 
 
 ## What is checked
 
-| What | Refused when |
+Every finding below holds the file, except the refusing list at the top of this page.
+
+| What | Found when |
 |---|---|
-| The file's name (each folder too, inside archives) | It has a date, a record/ID/phone number, a DICOM UID, an email address, or a `Family^Given` name (see [Names](#names)). Checked when the upload starts, before any bytes are sent. |
-| DICOM (by `DICM` in the file, or `.dcm`) | It isn't marked de-identified (Patient Identity Removed (0012,0062) isn't `YES`); a field the standard says to remove isn't empty; a date the standard says to empty isn't empty; it has private (vendor) fields; Patient's Age is over 89; or it can't be read. Fields inside sequences are checked too. **Warning only:** the images may have text drawn into them; it's a PDF or CDA document wrapped in DICOM. |
-| Slicer scenes (`.mrml`, and inside `.mrb`) | The patient's birth date or comments are kept; the patient name or ID looks like a name, date or record number; a node's name has a date, a number, an email or a name. **Warning only:** a date in the scene's other DICOM details (study or series date). |
+| The file's name (each folder too, inside archives) | It has a date, a record/ID/phone number, an SSN-shaped number, a DICOM UID, an email address, or a `Family^Given` name (see [Names](#names)). Checked when the upload starts, before any bytes are sent: a refusing name stops it there. |
+| DICOM (by `DICM` in the file, or `.dcm`) | It isn't marked de-identified (Patient Identity Removed (0012,0062) isn't `YES`); a field the standard says to remove isn't empty; a date the standard says to empty isn't empty; it has private (vendor) fields; Patient's Age is over 89; or it can't be read. Fields inside sequences are checked too. Also: the images may have text drawn into them; it's a PDF or CDA document wrapped in DICOM. |
+| Slicer scenes (`.mrml`, and inside `.mrb`) | The patient's birth date or comments are kept; the patient name or ID looks like a name, date or record number; a node's name has a date, a number, an email or a name. Also: a date in the scene's other DICOM details (study or series date). |
 | NIfTI (`.nii`, `.nii.gz`, `.hdr`) | The description, `aux_file` or a header extension has a date, number, email or name; or the header has a copy of the DICOM header in it. |
 | NRRD (`.nrrd`, `.nhdr`, `.seg.nrrd`) | Any header line (fields, `key:=value` pairs, comments) has a date, number, email or name. |
 | Photos (JPEG, PNG, TIFF, WebP, HEIC, AVIF) | The EXIF details have a location, the date it was taken, a device serial number or an owner's name. |
-| Documents and text files | **Warning only:** always (see Decisions). |
-| Zip archives (`.zip`, `.mrb`) | Any file inside fails, by name or by contents. An archive inside the archive is refused, because it isn't opened. |
+| Documents and text files | Always (see Decisions). |
+| Zip archives (`.zip`, `.mrb`) | Any file inside fails, by name or by contents. An archive inside the archive is opened and checked the same way, in memory: Slicer saves each sequence as a `.seq.mrb` inside the scene. An archive nested deeper than that, or larger than 64 MB, isn't opened: it holds the file, so the uploader confirms what's in it. Archives being opened share a memory budget across uploads (256 MB); an upload waits for it rather than exhausting the server's memory. |
 
 The DICOM field list is Table E.1-1 of DICOM PS3.15 Annex E (the Basic Application Level Confidentiality Profile), stored in `deidentify/dicomProfile.json`. Don't edit it by hand: `node scripts/generate-dicom-profile.mjs` regenerates it from the machine-readable copy of the standard at [innolitics/dicom-standard](https://github.com/innolitics/dicom-standard), pinned to a commit. Move the pin to pick up a newer release of the standard, and review the diff.
 
@@ -57,7 +61,7 @@ There's no general name detection. Two narrow checks:
 
 In DICOM files, names aren't matched by pattern. Fields the standard removes (physicians' and operators' names, other patient names) must be empty, and Patient's Name may hold the de-identifier's code, so it's trusted to the de-identified marker.
 
-Not caught: names written any other way, such as `Smith_John_CT.nii`, `John Smith`, or a name in a NIfTI description. Catching them would need a list of first names and surnames, or a language model (Presidio), and both mistake ordinary words for names. Because a match refuses the file, that's left for a later "warn, don't block" check.
+Not caught: names written any other way, such as `Smith_John_CT.nii`, `John Smith`, or a name in a NIfTI description. Catching them would need a list of first names and surnames, or a language model (Presidio), and both mistake ordinary words for names. Even holding the file on such matches would stop too many ordinary files, so that's left for later.
 
 ### Text patterns
 
@@ -82,14 +86,14 @@ All MIT-licensed, all running only in the backend.
 
 ## Confirming a held file
 
-1. The upload finishes and the checks find only warnings. The server keeps the file (no attachment record, so nobody can see or open it), notes the hold in the upload's TUS metadata, and answers the last upload request with `422` and code `NEEDS_CONFIRMATION`, listing the warnings.
-2. The browser shows the uploader a dialog with the warnings. **Add file** needs "I've checked: nothing in this file identifies a patient" ticked.
+1. The upload finishes and the checks find nothing refusing. The server keeps the file (no attachment record, so nobody can see or open it), notes the hold in the upload's TUS metadata, and answers the last upload request with `422` and code `NEEDS_CONFIRMATION`, listing the findings.
+2. The browser shows the uploader a dialog with the findings. **Add file** needs "I've checked: nothing in this file identifies a patient" ticked. In a multi-file upload, a second box gives the same answer for the other files in it that are held; each is still confirmed (and recorded) on its own.
 3. **Add file**: `POST /api/cases/:caseId/files/tus/:uploadId/confirmation` creates the attachment, with `deidentify_confirmation: { by, at, warnings }`. **Don't add** (or closing the dialog): `DELETE` on the same path deletes the file.
 4. Unanswered, the file is deleted when the hold runs out. A restart doesn't lose holds: they're found again at startup and their deletion rescheduled.
 
 Only the person who uploaded the file can confirm or discard it, on the case it was uploaded to. A file can be confirmed once; a confirmed file is never deleted through this route. Saving a scene from SlicerWeb asks the same way.
 
-The server log records holds and confirmations with the case, upload id and warning keys, never the file's name.
+The server log records holds and confirmations with the case, upload id and finding keys, never the file's name.
 
 ## Unfinished uploads
 

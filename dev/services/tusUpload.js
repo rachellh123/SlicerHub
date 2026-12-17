@@ -17,7 +17,7 @@ const MAX_CONSECUTIVE_FAILURES = 5;
 
 /**
  * `code` identifies failures the UI maps by kind, independent of the (translated) message.
- * `reasons`: lines of detail to list under the message (why a file was refused or held).
+ * `reasons`: why a file was refused or held, [{ text, file? }] (components/deidentify-reasons.js).
  * `uploadUrl`: the upload's URL, for a held one (NEEDS_CONFIRMATION).
  */
 export class TusError extends Error {
@@ -40,16 +40,20 @@ export const NEEDS_CONFIRMATION = 'NEEDS_CONFIRMATION';
 export const UPLOAD_DECLINED = 'UPLOAD_DECLINED';
 const networkError = () => new TusError(t('errors.serverUnreachable'), 0, UPLOAD_NETWORK_ERROR);
 
-/** One line per reason a file was refused or held: "inner/file (and 3 more files): Study Date has a date." */
+/**
+ * Each reason a file was refused or held, in the browser's language: { text, file }, `file` being
+ * where in an archive it was found ("inner/file · and 3 more files"), if anywhere.
+ */
 function refusalReasons(error) {
-    const lines = (error.reasons || []).map((reason) => {
+    const reasons = (error.reasons || []).map((reason) => {
         const text = apiErrorText(reason) || reason.message;
-        if (!reason.file) return text;
-        const others = reason.otherFiles ? ` ${t('api.deidentify.other_files', { count: reason.otherFiles })}` : '';
-        return `${reason.file}${others}: ${text}`;
+        if (!reason.file) return { text };
+        const others = !reason.otherFiles ? ''
+            : ` · ${reason.otherFiles === 1 ? t('api.deidentify.other_file') : t('api.deidentify.other_files', { count: reason.otherFiles })}`;
+        return { text, file: `${reason.file}${others}` };
     });
-    if (error.moreReasons) lines.push(t('api.deidentify.more_reasons', { count: error.moreReasons }));
-    return lines;
+    if (error.moreReasons) reasons.push({ text: t('api.deidentify.more_reasons', { count: error.moreReasons }) });
+    return reasons;
 }
 
 /**

@@ -9,7 +9,7 @@ import '../components/page-content-message.js';
 import '../components/file-list-row.js';
 import '../components/comments-panel.js';
 import '../components/app-dialog.js';
-import '../components/deidentify-confirm-dialog.js';
+import '../components/deidentify-dialog.js';
 import { friendlyCasesError, getCase } from '../services/cases.js';
 import { API_URL } from '../config.js';
 import { parseNodeIdsRepr, selectModulePython } from '../services/slicerBridgeUtils.js';
@@ -183,8 +183,8 @@ export class CasesPage extends LitElement {
             // File upload
             uploadingFile: { type: Boolean },
             uploadError: { type: String },
-            // Why the last upload was refused, for the uploadError it came with: { error, lines }
-            uploadErrorReasons: { type: Object },
+            // Files the last upload didn't add because they may identify a patient: [{ name, message, reasons }]
+            uploadRefused: { type: Array },
             uploadStatusText: { type: String },
             uploadProgress: { type: Number },
             attachmentDragOver: { type: Boolean },
@@ -208,6 +208,9 @@ export class CasesPage extends LitElement {
             hasUnsavedChanges: { type: Boolean },
             _backgroundSave: { type: Object },
             saveIndicatorMessage: { type: String },
+            // A scene save is uploading (and being checked); with isSavingScene (writing it), the
+            // viewer header's saving spinner
+            sceneSaving: { type: Boolean },
             _saveAsNewName: { type: String },
             _mcsSaveDefaultName: { type: String },
             errorDialogTitle: { type: String },
@@ -264,6 +267,7 @@ export class CasesPage extends LitElement {
         this.hasUnsavedChanges = false;
         this._backgroundSave = null;
         this.saveIndicatorMessage = '';
+        this.sceneSaving = false;
         this._saveAsNewName = '';
         this.saveIndicatorTimeout = null;
         this.saveIndicatorActivityCleanup = null;
@@ -302,7 +306,7 @@ export class CasesPage extends LitElement {
         // File upload
         this.uploadingFile = false;
         this.uploadError = '';
-        this.uploadErrorReasons = null;
+        this.uploadRefused = [];
         this.uploadStatusText = '';
         this.uploadProgress = 0;
         this.attachmentDragOver = false;
@@ -457,7 +461,10 @@ export class CasesPage extends LitElement {
     willUpdate(changed) {
         super.willUpdate(changed);
         // Upload outcomes belong to the case they happened in.
-        if (changed.has('selectedCaseId')) this.uploadError = '';
+        if (changed.has('selectedCaseId')) {
+            this.uploadError = '';
+            this.uploadRefused = [];
+        }
     }
 
     updated(changed) {
@@ -1519,12 +1526,17 @@ export class CasesPage extends LitElement {
         const openWith = await this.workflows.askOpenWith(caseRow, files);
         if (!openWith) return;
         this.uploadError = '';
+        this.uploadRefused = [];
         this.uploadFilesPayload(caseRow, files, openWith);
     }
 
     async uploadFilesPayload(caseRow, files, openWith = []) {
         // Upload files one at a time, reporting inline progress.
         // The server creates the attachment record in onUploadFinish, so there's no separate attach step.
+        // Files that may identify a patient don't stop the rest: those refused are listed in one
+        // dialog at the end; a held file's answer may be given for the others held (`heldAnswer`).
+        const refused = [];
+        const heldAnswer = { added: null };
         for (const [i, file] of files.entries()) {
             if (this.uploadError) break;
             this.uploadingFile = true;
@@ -1533,30 +1545,48 @@ export class CasesPage extends LitElement {
             try {
                 await uploadCaseAttachment(caseRow.id, file, {
                     openWith: openWith[i] || undefined,
-                    confirm: (err) => this.confirmDeidentified(err),
+                    confirm: (err) => this.confirmDeidentified(err, { heldAnswer, others: files.length - i - 1 }),
                     onProgress: (sent, total) => {
                         this.uploadProgress = total > 0 ? sent / total : 0;
                     },
                 });
             } catch (err) {
                 if (err?.code === UPLOAD_DECLINED) continue; // the uploader chose not to add it
+                if (err?.code === NOT_DEIDENTIFIED) {
+                    refused.push({ name: file.name, message: err.message, reasons: err.reasons });
+                    continue;
+                }
                 this.uploadError = this.userFacingError(err, 'Upload failed. Please try again.');
-                this.uploadErrorReasons = { error: this.uploadError, lines: err?.reasons || [] };
             }
         }
         this.uploadingFile = false;
         this.uploadProgress = 0;
         this.uploadStatusText = '';
+        if (refused.length) {
+            // The row's "See why" only on the case the files were for (another may be open by now).
+            if (this.selectedCaseId === caseRow.id) this.uploadRefused = refused;
+            this.showRefused(refused);
+        }
         if (!this.uploadError) await this.loadCaseAttachments(caseRow.id);
     }
 
     /**
      * Ask the uploader whether a held file is de-identified (uploadCaseAttachment's `confirm`):
-     * true adds it, with the confirmation recorded.
+     * true adds it, with the confirmation recorded. In a multi-file upload, `others` files are
+     * still to come; an answer given for them is kept in `heldAnswer` and used without asking.
      */
-    async confirmDeidentified(err) {
-        const dialog = this.renderRoot.querySelector('deidentify-confirm-dialog');
-        return dialog ? dialog.ask({ message: err.message, reasons: err.reasons }) : false;
+    async confirmDeidentified(err, { heldAnswer = { added: null }, others = 0 } = {}) {
+        if (heldAnswer.added !== null) return heldAnswer.added;
+        const dialog = this.renderRoot.querySelector('deidentify-dialog');
+        if (!dialog) return false;
+        const { added, forOthers } = await dialog.ask({ message: err.message, reasons: err.reasons, others });
+        if (forOthers) heldAnswer.added = added;
+        return added;
+    }
+
+    /** The dialog listing the files the last upload didn't add (they may identify a patient). */
+    showRefused(files = this.uploadRefused) {
+        return this.renderRoot.querySelector('deidentify-dialog')?.showRefused(files);
     }
 
     /** Keyboard focus follows the viewer overlay: into it when it opens, back to where the user was when it closes. */
@@ -2311,14 +2341,18 @@ export class CasesPage extends LitElement {
         const abortCtrl = new AbortController();
         this._backgroundSave = { file, caseId, attachmentId, saveMode, name, onNewAttachment, error: null, abortCtrl };
         this.hasUnsavedChanges = false;
+        this.sceneSaving = true;
         const openWith = this._attachment(caseId, attachmentId)?.openWith || undefined;
         // A later save (another file, or Save as new) may start before this one ends: only the
-        // latest one owns the error and retry state.
+        // latest one owns the spinner, error and retry state.
         const isLatest = () => this._backgroundSave?.abortCtrl === abortCtrl;
         savePayloadSlicerWebScene(caseId, attachmentId, file, { saveMode, name, openWith, confirm: (err) => this.confirmDeidentified(err), signal: abortCtrl.signal })
             .then((result) => {
                 if (abortCtrl.signal.aborted) return;
-                if (isLatest()) this._backgroundSave = null;
+                if (isLatest()) {
+                    this._backgroundSave = null;
+                    this.sceneSaving = false;
+                }
                 if (result?.attachment) {
                     const normalized = this.normalizePayloadAttachment(result.attachment);
                     this.cases = this.cases.map((c) => {
@@ -2347,22 +2381,29 @@ export class CasesPage extends LitElement {
                     setTimeout(() => {
                         if (isLatest() && !this._backgroundSave.error) {
                             this._runBackgroundSave(file, { caseId, attachmentId, saveMode, name, onNewAttachment, _attempt: _attempt + 1 });
+                        } else if (isLatest()) {
+                            this.sceneSaving = false;
                         }
                     }, 2000);
                     return;
                 }
-                const error = [this.userFacingError(err, t('errors.saveSceneFailed')), ...(err?.reasons || [])].join(' ');
+                const error = this.userFacingError(err, t('errors.saveSceneFailed'));
                 // Make the failure hard to miss: the scene counts as unsaved again (Save is
-                // enabled) and, if the viewer was closed meanwhile or a later save owns the error
-                // line, a toast says so.
+                // enabled) and a refusal opens its dialog; otherwise, if the viewer was closed
+                // meanwhile or a later save owns the error line, a toast says so.
                 this.hasUnsavedChanges = true;
                 const latest = isLatest();
                 if (latest) {
+                    this.sceneSaving = false;
                     // With the viewer closed, the toast below is the whole report: nothing
                     // lingers for the next viewer's header.
                     this._backgroundSave = this.showIframe ? { ...this._backgroundSave, error } : null;
                 }
-                if (!this.showIframe || !latest) this.showToast(error);
+                if (err?.code === NOT_DEIDENTIFIED) {
+                    this.showRefused([{ message: err.message, reasons: err.reasons }]);
+                } else if (!this.showIframe || !latest) {
+                    this.showToast(error);
+                }
             });
     }
 
@@ -2389,7 +2430,7 @@ export class CasesPage extends LitElement {
 
         const caseId = this.selectedCaseId;
         const attachmentId = this.currentAttachmentId;
-        // Ask first, so the scene is written only once answered.
+        // Ask first, so the scene is written (and the saving spinner shown) only once answered.
         const target = await this._askSceneSaveTarget({ mode, name });
         if (!target || this.isSavingScene) return false; // cancelled, or another save started meanwhile
 
@@ -3027,6 +3068,15 @@ export class CasesPage extends LitElement {
                                             <span class="upload-status">${this.uploadStatusText}</span>
                                         ` : this.uploadError ? html`
                                             <span class="upload-error">${this.uploadError}</span>
+                                        ` : this.uploadRefused.length ? html`
+                                            <span class="upload-refused">
+                                                ${this.uploadRefused.length === 1
+                                                    ? t('uploads.notAddedOne', { name: this.uploadRefused[0].name })
+                                                    : t('uploads.notAddedMany', { count: this.uploadRefused.length })}
+                                                <button class="link-button" type="button" @click=${() => this.showRefused()}>
+                                                    ${t('uploads.seeWhy')}
+                                                </button>
+                                            </span>
                                         ` : html`<span></span>`}
                                         <div class="upload-action-buttons">
                                             <button
@@ -3040,12 +3090,6 @@ export class CasesPage extends LitElement {
                                             ${this.workflows.renderBlankViewerButton(caseRow)}
                                         </div>
                                     </div>
-                                    ${this.uploadError && this.uploadErrorReasons?.error === this.uploadError
-                                        && this.uploadErrorReasons.lines.length ? html`
-                                        <ul class="upload-error-reasons">
-                                            ${this.uploadErrorReasons.lines.map((line) => html`<li>${line}</li>`)}
-                                        </ul>
-                                    ` : ''}
                                 ` : ''}
                             </div>
                         </div>
@@ -3129,7 +3173,11 @@ export class CasesPage extends LitElement {
                 <div class="iframe-header">
                     <div class="iframe-title" id="viewer-title">${viewerTitle}</div>
                     <div class="iframe-header-actions">
-                        ${this.saveIndicatorMessage ? html`
+                        ${this.isSavingScene || this.sceneSaving ? html`
+                            <span class="save-indicator" role="status">
+                                <span class="download-spinner" aria-hidden="true"></span>${t('common.saving')}
+                            </span>
+                        ` : this.saveIndicatorMessage ? html`
                             <span class="save-indicator">${this.saveIndicatorMessage}</span>
                         ` : ''}
                         ${this._backgroundSave?.error ? html`
@@ -3187,7 +3235,6 @@ export class CasesPage extends LitElement {
                     ` : ''}
                 </div>
             </div>
-            <deidentify-confirm-dialog></deidentify-confirm-dialog>
             <app-dialog
                 id="save-mcs-dialog"
                 .title=${t('files.saveMcsTitle')}
@@ -3272,6 +3319,8 @@ export class CasesPage extends LitElement {
             ${this.renderViewerOverlay()}
             ${this.workflows.renderDialogs(detail)}
             ${this.renderViewerErrorDialog()}
+            <!-- Outside the viewer overlay: uploads from the case page need it with the viewer closed. -->
+            <deidentify-dialog></deidentify-dialog>
             ${this.toastMessage ? html`<div class="toast" role="status">${this.toastMessage}</div>` : ''}
             <people-dialog
                 id="case-people-dialog"

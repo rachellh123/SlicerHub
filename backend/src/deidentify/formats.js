@@ -6,18 +6,11 @@
 import exifr from 'exifr';
 import { identifierKinds } from './patterns.js';
 
-/**
- * Findings for identifiers in `text`; `where` names the place they were found (deidentify.where.*).
- * Kinds in `warn` are warnings: the uploader may confirm the file is de-identified anyway.
- */
-export function textFindings(text, where, { skip = [], warn = [] } = {}) {
+/** Findings for identifiers in `text`; `where` names the place they were found (deidentify.where.*). */
+export function textFindings(text, where, { skip = [] } = {}) {
     return identifierKinds(text)
         .filter((kind) => !skip.includes(kind))
-        .map((kind) => ({
-            key: `deidentify.text.${kind}`,
-            vars: { field: `deidentify.where.${where}` },
-            ...(warn.includes(kind) ? { warn: true } : {}),
-        }));
+        .map((kind) => ({ key: `deidentify.text.${kind}`, vars: { field: `deidentify.where.${where}` } }));
 }
 
 const latin1 = (bytes) => Buffer.from(bytes).toString('latin1').replace(/\0.*$/s, '');
@@ -79,8 +72,6 @@ const LISTED_NAME = /^\s*\p{L}[\p{L}'-]+,\s*\p{L}[\p{L}'-]+/u;
  * Slicer scene (.mrml). A scene made from DICOM keeps the patient's details as subject hierarchy
  * attributes (DICOM.PatientName, DICOM.PatientBirthDate, ...), and names the patient's folder
  * after them. UIDs are expected there (they were replaced when the DICOM was de-identified).
- * Study and series dates are only warnings: unlike DICOM, a scene doesn't say whether they were
- * shifted, so the uploader confirms.
  */
 export function checkMrml(text) {
     const findings = [];
@@ -98,7 +89,7 @@ export function checkMrml(text) {
             if (/UIDs?$/.test(name) || name === 'DICOM.PatientBirthDate' || name === 'DICOM.PatientComments') continue;
             findings.push(...(isPatient && /Patient(Name|ID)$/.test(name)
                 ? textFindings(value, 'scene_patient', { skip: ['uid'] })
-                : textFindings(value, 'scene_dicom', { skip: ['uid'], warn: ['date'] })));
+                : textFindings(value, 'scene_dicom', { skip: ['uid'] })));
         }
         if (isPatient) {
             for (const value of [item.name, dicom['DICOM.PatientName']]) {

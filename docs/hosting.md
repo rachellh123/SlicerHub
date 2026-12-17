@@ -110,7 +110,7 @@ Cheaper tiers cost less to store but more to read. A file deleted or moved befor
 - **The case decides the tier, not a file's age.** Archiving a case moves its files to the archived tier; reopening it moves them back. A cloud rule based on age alone could move files in a case someone is still using.
 - **The first three tiers look the same to users.** Files open normally from all of them.
 - **Deep archive comes later, if at all.** It needs a way to request a restore, wait for it and be told it's ready. Add it only when storage volume or a retention rule justifies it.
-- **Uploads are staged first.** They land on a small disk that survives restarts (on Azure, a small Azure Files share), and move to object storage once they have finished and passed any checks, such as de-identification. Unchecked files never reach long-term storage.
+- **Uploads are staged first.** They land on a small disk that survives restarts (on Azure, a small Azure Files share), where the [de-identification checks](./deidentification.md) and holds run as they do now. A file moves to object storage once it passes or its uploader confirms it, so unchecked files never reach long-term storage.
 
 **What needs building:**
 
@@ -143,7 +143,7 @@ Browser → cloud entry point → backend ── private link ──► GPU serv
 | One host, and every seat is given all its GPUs | Placement: choose a host and GPU with room, and say so when they're all full |
 | Case files, open requests and seat status pass through shared local folders | The GPU service fetches files through short-lived links and reports status. Files are still removed when the seat stops or its user loses access to the case. |
 | nginx reaches a seat by its container name | Routing to the right host, with the same sign-in and seat-owner checks |
-| No save-back from Full Slicer to a case | Saved scenes return through the GPU service and get the same checks as uploads |
+| No save-back from Full Slicer to a case | Saved scenes return through the GPU service and get the same de-identification checks as uploads |
 
 Each host also needs its own identity to prove itself to the app (Azure Arc or a certificate, for example), [seat isolation](../slicer-gui-gpu/README.md#seats) and the daily add-ons sync.
 

@@ -9,11 +9,12 @@
  *   3. On completion, onUploadFinish creates a Payload `attachments` record.
  *      storage_key = caseFiles/{uploadId}  (where FileStore actually wrote it)
  *
- * De-identification (deidentify/, docs/deidentification.md): a file whose name may identify a
- * patient is refused when the upload is created, before any bytes are sent; one whose contents
- * may is refused when it finishes, and deleted. Either way the response is 422 with the reasons,
- * and no record is made. A file with only warnings is held instead (422, NEEDS_CONFIRMATION) until
- * its uploader confirms it's de-identified:
+ * De-identification (deidentify/, docs/deidentification.md): a file whose name has a refusing
+ * finding (deidentify `refusing`) is refused when the upload is created, before any bytes are
+ * sent; one whose contents have one is refused when it finishes, and deleted. Either way the
+ * response is 422 with the reasons, and no record is made. Any other finding, in the name or the
+ * contents, holds the file instead (422, NEEDS_CONFIRMATION) until its uploader confirms it's
+ * de-identified:
  *   POST   /api/cases/:caseId/files/tus/:uploadId/confirmation   records it, noting the confirmation
  *   DELETE /api/cases/:caseId/files/tus/:uploadId/confirmation   deletes it
  *
@@ -137,8 +138,9 @@ export function registerCaseTusRoute(app, payload) {
         async onUploadCreate(req, upload) {
             const expressReq = req.runtime?.node?.req ?? req;
             const filename = upload.metadata?.filename || '';
+            // Only a refusing name stops it before any bytes arrive; other findings hold it once finished.
             const nameFindings = checkName(filename);
-            if (nameFindings.length) {
+            if (refusing(nameFindings).length) {
                 throw refusal(filename, nameFindings, { caseId: expressReq.params?.caseId, uploadId: upload.id });
             }
             return {
